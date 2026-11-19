@@ -36,5 +36,6 @@ test('recusa vencido, outro segredo e adulterado', async () => {
 
 test('return só para caminhos daqui', () => {
   assert.equal(safeReturn('/errors/invalid-key'), '/errors/invalid-key');
-  for (const bad of ['https://evil.test', '//evil.test', '/\\evil.test', null]) assert.equal(safeReturn(bad), '/');
+  const bad = ['https://evil.test', '//evil.test', '/\\evil.test', '/\t/evil.test', '/\n/evil.test', '/\r\n/evil.test/x', null];
+  for (const b of bad) assert.equal(safeReturn(b), '/', JSON.stringify(b));
 });
