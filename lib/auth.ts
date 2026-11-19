@@ -79,10 +79,21 @@ export async function signSession(pass: Claims, secret: string, now = Date.now()
   return `${body}.${await hmac(body, secret)}`;
 }
 
-/** Só caminhos deste site (nada de URL absoluta nem `//host`). */
+/**
+ * Só caminhos deste site, resolvidos como o navegador resolveria: tab, quebra de linha, `\` e `//` que levariam a
+ * outro domínio viram `/` (mesma regra do `internalPath` do console).
+ */
 export function safeReturn(raw: string | null | undefined): string {
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) return '/';
-  return raw;
+  if (typeof raw !== 'string' || !raw.startsWith('/')) return '/';
+  const base = new URL('http://docs.invalid');
+  let url: URL;
+  try {
+    url = new URL(raw, base);
+  } catch {
+    return '/';
+  }
+  if (url.origin !== base.origin || url.pathname.startsWith('//')) return '/';
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 /** Onde fica o login (o host do console/site da Galaxie Sports). */
