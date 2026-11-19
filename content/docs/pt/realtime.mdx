@@ -1,0 +1,131 @@
+---
+title: Tempo real
+description: Receba só o que mudou, por SSE (uma conexão aberta) ou webhooks (um POST assinado no seu servidor).
+---
+
+Placar, status, lances, onde assistir e contexto com IA mudam o tempo todo. Em vez de consultar de novo, receba só o
+que mudou.
+
+## Feed de mudanças
+
+Toda mudança visível ao cliente entra num feed ordenado com `id` crescente. O mesmo registro sai por SSE e por
+webhooks, e também limpa o cache da API e da CDN, então a próxima leitura REST já vem atualizada. A mensagem é
+compacta (o tópico, os campos que mudaram e os valores novos); para o estado completo, leia a rota REST do evento.
+
+| Curto (`?topics=`) | Tópico | Quando | Módulo |
+| --- | --- | --- | --- |
+| `status` | `event.status_changed` | Mudou `status`, `status_detail` ou o relógio | `core_data` |
+| `score` | `event.score_changed` | Mudou o placar | `core_data` |
+| `incidents` | `event.incident_added` | Lance novo na linha do tempo (gol, cartão, VAR…) | `core_data` |
+| `where_to_watch` | `where_to_watch.changed` | Opção de transmissão incluída, corrigida ou retirada | `where_to_watch` |
+| `context` | `event.context_published` | Prévia ou resumo com IA publicado ou revisado | `live_intelligence` |
+
+Tópico de um módulo não licenciado não é entregue.
+
+## SSE: `GET /v1/stream`
+
+| Parâmetro | Regra |
+| --- | --- |
+| `events` | Até 200 IDs de evento, separados por vírgula. Vazio = todos os eventos do contrato |
+| `competitions`, `sports` | Filtros extras (até 50 UUIDs de competição, 20 esportes) |
+| `topics` | Nomes curtos ou completos; padrão: todos os tópicos do plano |
+| `last_event_id` (ou o header `Last-Event-ID`) | Retomar: reenvia, em ordem, as mudanças depois desse id |
+| `token` | Token curto (5 min) para o `EventSource` do navegador, que não envia headers |
+| `key` | Obsoleto: aceito até 27/12/2026, com os headers `Deprecation` e `Sunset`. Use `token` |
+
+Cada mensagem traz `id:`, `event:` (o tópico) e `data:` (JSON). O stream começa com `retry: 3000`, manda
+`event: ready` depois de reenviar e um comentário de batimento a cada 15 s.
+
+- A entrega é pelo menos uma vez, na ordem do `id`: trate as mudanças como idempotentes pelo `id`.
+- A retomada guarda até 5000 mudanças; além disso vem `event: replay_truncated` e o cliente recarrega o estado pela REST.
+- Há um limite de conexões simultâneas por contrato; acima dele, [`429 RATE_LIMITED`](/pt/errors/rate-limited) com `retry-after`. Quando o próprio servidor está no limite, a resposta é [`503 DEGRADED`](/pt/errors/degraded), também com `retry-after`.
+- O tempo real (SSE e webhooks) não está disponível no trial: responde [`403 MODULE_NOT_IN_PLAN`](/pt/errors/module-not-in-plan).
+
+<Tabs items={['Servidor (Node)', 'Navegador', 'curl']}>
+<Tab value="Servidor (Node)">
+
+```ts
+const res = await fetch('https://api.galaxiesports.com/v1/stream?topics=score,status', {
+  headers: { 'x-galaxie-key': process.env.GALAXIE_KEY! },
+});
+const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+for (;;) {
+  const { value, done } = await reader.read();
+  if (done) break; // a conexão caiu: reconecte com last_event_id
+  process.stdout.write(value);
+}
+```
+
+</Tab>
+<Tab value="Navegador">
+
+```ts
+// O seu backend chama POST /v1/stream/token com a chave e devolve um token de 5 minutos.
+// A chave nunca chega ao navegador.
+const { token } = await fetch('/stream-token').then((r) => r.json());
+const es = new EventSource(`https://api.galaxiesports.com/v1/stream?topics=score&token=${token}`);
+es.addEventListener('event.score_changed', (e) => updateScore(JSON.parse(e.data)));
+```
+
+</Tab>
+<Tab value="curl">
+
+```bash
+# -N: sem buffer, mostra as mensagens conforme chegam
+curl -N "https://api.galaxiesports.com/v1/stream?topics=score" -H "x-galaxie-key: $GALAXIE_KEY"
+```
+
+</Tab>
+</Tabs>
+
+## Webhooks
+
+A Galaxie manda um `POST` com a mudança no corpo para a URL HTTPS cadastrada no painel (**Webhooks**), com os mesmos
+filtros do SSE. O segredo de assinatura (`whsec_…`) aparece uma vez só. O botão **Enviar teste** entrega uma
+requisição assinada com o tópico `webhook.test`.
+
+| Header | Valor |
+| --- | --- |
+| `x-galaxie-signature` | `t=<segundos unix>,v1=<hex de HMAC-SHA256(segredo, "<t>.<corpo cru>")>` |
+| `x-galaxie-event` | Tópico (por exemplo `event.score_changed`) |
+| `x-galaxie-delivery` | ID da entrega |
+| `x-galaxie-attempt` | Tentativa (1, 2, …) |
+| `idempotency-key` | Igual em todas as tentativas: use para descartar duplicadas |
+
+```ts
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+// Confira sobre o corpo CRU, antes do JSON.parse.
+export function verify(raw: string, header: string | undefined, secret: string, toleranceSec = 300) {
+  if (!header) return false;
+  const parts = Object.fromEntries(
+    header.split(',').map((p) => {
+      const i = p.indexOf('=');
+      return [p.slice(0, i).trim(), p.slice(i + 1).trim()];
+    }),
+  );
+  const t = Number(parts.t);
+  if (!Number.isInteger(t) || !parts.v1) return false;
+  if (Math.abs(Math.floor(Date.now() / 1000) - t) > toleranceSec) return false; // proteção contra reenvio
+  const expected = createHmac('sha256', secret).update(`${t}.${raw}`).digest();
+  const received = Buffer.from(parts.v1, 'hex');
+  return expected.length === received.length && timingSafeEqual(expected, received);
+}
+```
+
+Além dos tópicos de dados acima, os módulos de engajamento têm tópicos próprios de webhook (por exemplo
+`chat.room.opened`, `game.prediction.scored`, `shop.click.registered`, `cosmos.balance.low`, `fan.profile.deleted`).
+Cada um só aparece para contratos com o módulo ligado, e leva só o `profile_id` opaco do torcedor, nunca e-mail nem
+documento.
+
+### Novas tentativas
+
+Qualquer resposta fora de 2xx (redirecionamento incluso) ou mais lenta que 10 s conta como falha. A Galaxie tenta de
+novo com espera exponencial (10 s, 20 s, 40 s…, até 1 h), por até 10 tentativas; depois, a entrega vai para uma fila
+de reprocessamento. Um webhook que segue falhando (24 h por padrão) é desligado e aparece como
+**Desligado por falhas**; corrija, religue e reprocesse a fila. Responda rápido e processe de forma assíncrona.
+
+## Polling (clientes simples)
+
+Sem SSE nem webhooks, consulte `GET /v1/events/live` com `If-None-Match`: enquanto nada mudar, a resposta é um `304`
+sem corpo. O TTL desta rota é de 10 s.

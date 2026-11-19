@@ -1,0 +1,85 @@
+---
+title: Autenticación
+description: Claves secretas para tu backend, claves publicables para el navegador, rotación y límites.
+---
+
+Toda solicitud lleva una clave. La clave define tu plan, módulos, mercados y límite de solicitudes.
+
+## Clave secreta
+
+Envía `x-galaxie-key: <tu clave>` en todas las rutas `/v1` y `/mirror`. Solo `/openapi.json` y la referencia
+`/docs` son públicas. Sin clave, o con una inválida, la respuesta es [`401 INVALID_KEY`](/es/errors/invalid-key).
+
+| Ítem | Cómo funciona |
+| --- | --- |
+| Formato | `gs_live_…` (producción) o `gs_test_…` (pruebas: mismos datos, 60 sol./min por ruta y uso separado), con un prefijo público de 12 caracteres y un dígito verificador al final |
+| Visibilidad | La clave completa se muestra una sola vez, al crearla o rotarla. Galaxie guarda solo su hash |
+| Alcances | Una clave puede limitarse a algunos módulos del contrato |
+| Revocación | Revocaciones, suspensiones y cambios de plan valen en la API en hasta 60 segundos; las respuestas ya guardadas en el borde pueden durar hasta 15 minutos |
+
+<Callout type="warn" title="Mantén la clave secreta en el servidor">
+Nunca pongas la clave secreta en apps, páginas web ni repositorios. Llama a la API desde tu backend y usa una
+clave publicable para los widgets que corren en el navegador.
+</Callout>
+
+## Clave publicable
+
+Los widgets y páginas que llaman a la API directo desde el navegador usan una **clave publicable**, enviada en
+`x-galaxie-publishable-key`. Empieza con `gs_pk_live_` (o `gs_pk_test_`, que solo funciona desde `localhost`) y
+puede ir en el código del front-end porque:
+
+- solo funciona desde los orígenes que listas en `allowed_origins` al crearla; una solicitud desde otro origen, o
+  sin `Origin` ni `Referer`, recibe [`403 ORIGIN_NOT_ALLOWED`](/es/errors/origin-not-allowed);
+- solo lee (`GET`) la API `/v1`. Escrituras, rutas de cuenta, SSE y el espejo devuelven
+  [`403 PUBLISHABLE_KEY_NOT_ALLOWED`](/es/errors/publishable-key-not-allowed).
+
+## Consulta tu contrato
+
+`GET /v1/account` no requiere módulo. Devuelve tu plan, módulos licenciados, mercados (países), deportes, límite
+por minuto y los datos de la clave en uso. `key.effectiveModules` es lo que esa clave libera de verdad (módulos del
+contrato ∩ alcances de la clave).
+
+También en autoservicio: `GET /v1/account/keys` lista tus claves (solo metadatos, nunca el secreto) y
+`GET /v1/account/usage` devuelve solicitudes por día y ruta, hasta 92 días.
+
+## Rotación sin interrupción
+
+`POST /v1/account/keys/rotate` crea una clave nueva (misma etiqueta, alcances, entorno y vencimiento) y mantiene la
+actual válida por `graceSeconds`: 86400 (24 h) por defecto, `0` la revoca de inmediato, 7 días como máximo.
+Distribuye la clave nueva en tus servidores dentro de ese plazo.
+
+Cada clave se rota una sola vez. Rotar de nuevo la clave anterior durante su período de gracia devuelve
+[`409 CONFLICT`](/es/errors/conflict): rota la nueva. La rotación también devuelve `409` cuando el entorno ya tiene
+5 claves válidas; revoca una antes.
+
+```bash
+curl -X POST https://api.galaxiesports.com/v1/account/keys/rotate \
+  -H "x-galaxie-key: $GALAXIE_KEY" \
+  -H "content-type: application/json" \
+  -d '{"graceSeconds": 86400}'
+```
+
+`key.key` en la respuesta es la clave nueva completa. Aparece solo en esta respuesta: guárdala ahora.
+
+## Límites de solicitudes
+
+Los límites de la clave secreta valen por contrato y por ruta, en una ventana de 60 segundos. Las claves
+publicables se limitan por clave y por IP del visitante. Toda respuesta autenticada incluye:
+
+| Encabezado | Significado |
+| --- | --- |
+| `x-ratelimit-limit` | Solicitudes permitidas en la ventana (por ruta) |
+| `x-ratelimit-remaining` | Solicitudes que quedan en la ventana actual |
+| `x-ratelimit-reset` | Segundos hasta que la ventana se renueve |
+| `retry-after` | Solo en [`429 RATE_LIMITED`](/es/errors/rate-limited): cuánto esperar antes de reintentar |
+
+Tu plan también tiene una cuota diaria, informada en `x-galaxie-quota-limit` y `x-galaxie-quota-remaining`:
+
+| Clave | Cuota diaria |
+| --- | --- |
+| Secreta (`gs_live_`) | Aviso (`x-galaxie-quota-warning`) desde el 80%; [`429 QUOTA_EXCEEDED`](/es/errors/quota-exceeded) por encima del 110% hasta el cambio de día (UTC) |
+| Publicable (`gs_pk_live_`) | El tráfico por encima del 110% se factura como excedente y los widgets siguen funcionando; `429` solo por encima de 3× la cuota |
+| De prueba (`gs_test_`) | No cuenta para la cuota |
+
+- Respeta la caché (`ETag` y `Cache-Control`): un `304` es más rápido y tu CDN puede servirlo sin llamar a la API.
+- Para marcadores en vivo, prefiere el [tiempo real](/es/realtime) al polling corto.

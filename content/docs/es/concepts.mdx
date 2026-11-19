@@ -1,0 +1,98 @@
+---
+title: Conceptos
+description: Identificadores, idioma y zona horaria, caché, imágenes, paginación, errores y versionado.
+---
+
+## IDs canónicos
+
+Cada entidad (competición, temporada, equipo, persona, evento, estadio) tiene su propio ID de Galaxie, un UUID
+estable. No cambia cuando cambia la fuente de datos y es el mismo en todos los locales. Úsalo como clave en tu base
+de datos.
+
+- Las competiciones aceptan el UUID o el slug.
+- Los clásicos usan el slug. Las rutas semánticas de equipo aceptan el UUID o el slug del perfil (`/v1/teams/palmeiras/semantic`).
+- `external_ids` (equipos, competiciones, personas) trae los IDs de las fuentes de origen, para cruzarlos con una base que ya tengas.
+- Las respuestas se conectan por IDs: `participants[].id` del evento abre el equipo, `venue.id` abre el estadio y `competition.slug` abre la competición.
+
+## Locales y zonas horarias
+
+Nombres, apodos, fases y textos vuelven en el idioma del mercado. Envía `?locale=` (tiene prioridad) o el
+encabezado `Accept-Language`; sin ninguno, vale `pt-BR`. La respuesta incluye `Content-Language`.
+
+| Locale | Mercado |
+| --- | --- |
+| `pt-BR` | Brasil |
+| `es-AR` | Argentina |
+| `es-MX` | México |
+| `es-CO` | Colombia |
+| `es-CL` | Chile |
+| `es-PE` | Perú |
+| `es-UY` | Uruguay |
+| `es-EC` | Ecuador |
+| `en` | Inglés |
+
+Fechas y horas vuelven en ISO 8601 en la zona de `?tz=` (cualquier zona IANA; UTC por defecto).
+
+<Callout title="Idioma de respaldo">
+Cuando no hay texto en el locale pedido, la API prueba el idioma (`es-AR → es`), después el inglés y por último el
+nombre oficial. Un `?locale=` fuera de la lista devuelve [`400 INVALID_PARAMS`](/es/errors/invalid-params); un
+`Accept-Language` no admitido cae en `pt-BR`.
+</Callout>
+
+## Caché y ETag
+
+Toda respuesta `200` incluye `ETag` y `Cache-Control`. Devuelve el ETag en `If-None-Match`: si nada cambió, la
+respuesta es un `304` sin cuerpo.
+
+| Recurso | TTL de caché |
+| --- | --- |
+| Países, competiciones, equipos, estadios, navegación | 24 h |
+| Planteles y tablas | 1 h |
+| Agenda del día | 5 min |
+| Evento en vivo | 5–15 s |
+| Dónde ver | 60 s |
+| Previa y resumen con IA | 1 h |
+| Semántica (clásicos, perfiles, glosario) | 24 h (historial del clásico: 1 h) |
+| Imágenes (escudos, banderas, fotos) | 30 días, inmutables |
+
+Los datos en vivo, la agenda del día y dónde ver nunca se guardan en el borde. Los cambios importantes (marcador,
+estado, dónde ver) también purgan la caché al instante y llegan en [tiempo real](/es/realtime).
+
+```bash
+# 1ª llamada: guarda el ETag
+curl -i https://api.galaxiesports.com/v1/events/live -H "x-galaxie-key: $GALAXIE_KEY"
+# Revalidación: 304 sin cuerpo mientras nada cambie
+curl -i https://api.galaxiesports.com/v1/events/live -H "x-galaxie-key: $GALAXIE_KEY" \
+  -H 'If-None-Match: "<etag>"'
+```
+
+## Escudos e imágenes
+
+Toda imagen viene en `logo`, `image` o `photo` como URL de nuestra CDN. La URL es inmutable: cuando el archivo
+cambia, la URL cambia, así que puedes guardarla en caché por 30 días.
+
+- `logo_source` dice de dónde viene el escudo: `provider` (la fuente de datos), `acervo` (los escudos en alta resolución de Galaxie) o `commons` (un archivo con licencia libre, acreditado en `logo_credit`).
+- `logo_formats` trae el mismo escudo en `svg`, `png` y `webp` cuando `logo_source` es `acervo`. Un formato que falta es `null`, y el campo entero es `null` en los demás escudos.
+- Los `colors` del equipo salen del escudo en uso: el color principal, el secundario y un degradado de fondo.
+
+## Paginación por cursor
+
+Las listas largas (`/v1/events`, `/v1/competitions`, `/v1/teams`, partidos de un equipo…) devuelven
+`{ data, next_cursor }`. Repite la misma consulta con `?cursor=` hasta que `next_cursor` sea `null`. `limit` va
+de 1 a 200 (50 por defecto). Las listas cortas (`/v1/sports`, `/v1/countries`) vuelven completas en `{ data }`.
+
+<Callout title="El cursor es opaco">
+No armes ni modifiques el cursor. Si cambias un filtro, empieza de nuevo desde la primera página.
+</Callout>
+
+## Errores
+
+Los errores siguen la RFC 9457 (`application/problem+json`), con un `code` estable para manejar en tu código y un
+`type` que enlaza a la página del código. Las respuestas de error nunca se guardan en caché. Mira la
+[lista completa](/es/errors).
+
+## Versionado
+
+- `/v1` es estable: los cambios incompatibles van a `/v2`, con 6 meses de convivencia.
+- Pueden aparecer campos nuevos en cualquier momento: ignora los que no reconozcas.
+- Los datos que la fuente todavía no entregó vuelven como `null` o lista vacía, nunca como error (por ejemplo, una alineación con `available: false`).

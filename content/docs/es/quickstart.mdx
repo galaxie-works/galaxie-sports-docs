@@ -1,0 +1,94 @@
+---
+title: Inicio rápido
+description: De tu clave a tu primera respuesta.
+---
+
+## URL base y especificación
+
+Todas las rutas están bajo `https://api.galaxiesports.com`.
+
+| Recurso | Dónde |
+| --- | --- |
+| API canónica | `/v1/…` |
+| Espejo compatible (formato del proveedor de origen) | `/mirror/…` |
+| Especificación OpenAPI 3.1 | `/openapi.json` |
+| Referencia interactiva | `/docs` |
+
+<Steps>
+<Step>
+
+### Obtén una clave
+
+Crea una clave en el panel, en **Claves**. La clave completa se muestra una sola vez: guárdala en tu gestor de
+secretos. Usa una clave `gs_test_…` mientras desarrollas; devuelve los mismos datos con uso separado.
+
+</Step>
+<Step>
+
+### Haz tu primera llamada
+
+Envía la clave en el encabezado `x-galaxie-key`, desde tu backend. La ficha de un equipo devuelve, en una sola
+llamada, su posición en cada competición, la forma reciente, los últimos partidos y el próximo:
+
+<Tabs items={['curl', 'Node', 'Python']}>
+<Tab value="curl">
+
+```bash
+curl https://api.galaxiesports.com/v1/teams/{team_id}/overview \
+  -H "x-galaxie-key: $GALAXIE_KEY"
+```
+
+</Tab>
+<Tab value="Node">
+
+```ts
+const res = await fetch('https://api.galaxiesports.com/v1/teams/{team_id}/overview', {
+  headers: { 'x-galaxie-key': process.env.GALAXIE_KEY! },
+});
+const team = await res.json();
+```
+
+</Tab>
+<Tab value="Python">
+
+```python
+import os, requests
+
+team = requests.get(
+    "https://api.galaxiesports.com/v1/teams/{team_id}/overview",
+    headers={"x-galaxie-key": os.environ["GALAXIE_KEY"]},
+).json()
+```
+
+</Tab>
+</Tabs>
+
+</Step>
+<Step>
+
+### Sigue los IDs
+
+Cada entidad tiene un ID canónico (UUID) que conecta las respuestas: el `event_id` de la forma reciente abre el
+evento, `venue.id` abre el estadio y `competition.slug` abre la competición. Para listar los partidos del equipo
+desde una fecha:
+
+```bash
+curl "https://api.galaxiesports.com/v1/teams/{team_id}/events?from=2026-11-01" \
+  -H "x-galaxie-key: $GALAXIE_KEY"
+```
+
+Y para abrir uno de esos partidos, con marcador, fase, clásico y lo que está en juego:
+
+```bash
+curl https://api.galaxiesports.com/v1/events/{event_id} \
+  -H "x-galaxie-key: $GALAXIE_KEY"
+```
+
+</Step>
+</Steps>
+
+## Próximos pasos
+
+- [Conceptos](/es/concepts): locales y zonas horarias, caché con ETag, paginación por cursor y formato de errores.
+- [Módulos y planes](/es/modules-and-plans): lo que libera tu contrato.
+- [Tiempo real](/es/realtime): marcador y estado sin polling, por SSE o webhooks.
