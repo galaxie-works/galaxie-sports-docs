@@ -28,7 +28,7 @@ A topic from a module you have not licensed is not delivered.
 | Parameter | Rule |
 | --- | --- |
 | `events` | Up to 200 event IDs, comma-separated. Empty means every event in your contract |
-| `competitions`, `sports` | Additional filters (up to 50 competitions, 20 sports) |
+| `competitions`, `sports` | Additional filters (up to 50 competition UUIDs, 20 sports) |
 | `topics` | Short or full names; default: every topic in your plan |
 | `last_event_id` (or the `Last-Event-ID` header) | Resume: replays, in order, the changes after that id |
 | `token` | Short-lived token (5 min) for the browser's `EventSource`, which cannot send headers |
@@ -39,7 +39,8 @@ Each message has `id:`, `event:` (the topic) and `data:` (JSON). The stream star
 
 - Delivery is at least once, in `id` order: treat changes as idempotent by their `id`.
 - Resuming keeps up to 5000 changes; beyond that you get `event: replay_truncated` and should reload state from REST.
-- There is a limit on concurrent connections per contract; above it, [`429 RATE_LIMITED`](/errors/rate-limited) with `retry-after`.
+- There is a limit on concurrent connections per contract; above it, [`429 RATE_LIMITED`](/errors/rate-limited) with `retry-after`. When the server itself is at capacity, the answer is [`503 DEGRADED`](/errors/degraded), also with `retry-after`.
+- Real time (SSE and webhooks) is not available during the trial: it answers [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan).
 
 <Tabs items={['Server (Node)', 'Browser', 'curl']}>
 <Tab value="Server (Node)">
@@ -96,11 +97,20 @@ Galaxie sends a `POST` with the change in the body to the HTTPS URL you register
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 // Verify over the RAW body, before JSON.parse.
-export function verify(raw: string, header: string, secret: string) {
-  const parts = Object.fromEntries(header.split(',').map((p) => p.split('=')));
-  if (Math.abs(Date.now() / 1000 - Number(parts.t)) > 300) return false; // replay protection
-  const expected = createHmac('sha256', secret).update(`${parts.t}.${raw}`).digest('hex');
-  return timingSafeEqual(Buffer.from(expected), Buffer.from(parts.v1 ?? ''));
+export function verify(raw: string, header: string | undefined, secret: string, toleranceSec = 300) {
+  if (!header) return false;
+  const parts = Object.fromEntries(
+    header.split(',').map((p) => {
+      const i = p.indexOf('=');
+      return [p.slice(0, i).trim(), p.slice(i + 1).trim()];
+    }),
+  );
+  const t = Number(parts.t);
+  if (!Number.isInteger(t) || !parts.v1) return false;
+  if (Math.abs(Math.floor(Date.now() / 1000) - t) > toleranceSec) return false; // replay protection
+  const expected = createHmac('sha256', secret).update(`${t}.${raw}`).digest();
+  const received = Buffer.from(parts.v1, 'hex');
+  return expected.length === received.length && timingSafeEqual(expected, received);
 }
 ```
 

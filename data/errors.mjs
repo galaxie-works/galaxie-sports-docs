@@ -103,9 +103,9 @@ export const ERRORS = [
   },
   {
     code: 'DEGRADED', status: 503,
-    en: { title: 'Service degraded', what: 'Rare: the data source is unavailable and there is no valid previous data to serve.', fix: 'Retry with exponential backoff. Cached responses you already have remain valid.' },
-    es: { title: 'Servicio degradado', what: 'Poco común: la fuente de datos no está disponible y no hay datos previos válidos para responder.', fix: 'Reintenta con espera exponencial. Las respuestas que ya tienes en caché siguen siendo válidas.' },
-    pt: { title: 'Serviço degradado', what: 'Raro: a fonte de dados está fora e não há dado anterior válido para responder.', fix: 'Tente de novo com espera exponencial. O que você já tem em cache continua valendo.' },
+    en: { title: 'Service degraded', what: 'Rare and temporary: the data source or the authentication service is unavailable with no valid previous data, or the real-time server (SSE, live chat) is at capacity.', fix: 'Retry with exponential backoff. Cached responses you already have remain valid.' },
+    es: { title: 'Servicio degradado', what: 'Poco común y temporal: la fuente de datos o el servicio de autenticación no está disponible y no hay datos previos válidos, o el servidor de tiempo real (SSE, chat en vivo) está al límite.', fix: 'Reintenta con espera exponencial. Las respuestas que ya tienes en caché siguen siendo válidas.' },
+    pt: { title: 'Serviço degradado', what: 'Raro e passageiro: a fonte de dados ou o serviço de autenticação está fora e não há dado anterior válido, ou o servidor de tempo real (SSE, chat ao vivo) está no limite.', fix: 'Tente de novo com espera exponencial. O que você já tem em cache continua valendo.' },
   },
   {
     code: 'MAINTENANCE', status: 503,
@@ -115,9 +115,9 @@ export const ERRORS = [
   },
   {
     code: 'INTERNAL_ERROR', status: 500,
-    en: { title: 'Internal error', what: 'An unexpected error happened on our side. It is logged and monitored.', fix: 'Retry later. If it persists, contact support with the `instance` value from the response.' },
-    es: { title: 'Error interno', what: 'Ocurrió un error inesperado de nuestro lado. Queda registrado y monitoreado.', fix: 'Reintenta más tarde. Si persiste, contacta a soporte con el valor `instance` de la respuesta.' },
-    pt: { title: 'Erro interno', what: 'Aconteceu um erro inesperado do nosso lado. Ele fica registrado e monitorado.', fix: 'Tente de novo mais tarde. Se continuar, fale com o suporte informando o `instance` da resposta.' },
+    en: { title: 'Internal error', what: 'An unexpected error happened on our side. It is logged and monitored.', fix: 'Retry later. If it persists, contact support with the time (UTC), the route and your key prefix.' },
+    es: { title: 'Error interno', what: 'Ocurrió un error inesperado de nuestro lado. Queda registrado y monitoreado.', fix: 'Reintenta más tarde. Si persiste, contacta a soporte con la hora (UTC), la ruta y el prefijo de tu clave.' },
+    pt: { title: 'Erro interno', what: 'Aconteceu um erro inesperado do nosso lado. Ele fica registrado e monitorado.', fix: 'Tente de novo mais tarde. Se continuar, fale com o suporte informando o horário (UTC), a rota e o prefixo da chave.' },
   },
 ];
 

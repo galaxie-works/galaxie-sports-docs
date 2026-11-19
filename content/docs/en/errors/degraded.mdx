@@ -9,7 +9,7 @@ description: "Service degraded"
 
 ## What it means
 
-Rare: the data source is unavailable and there is no valid previous data to serve.
+Rare and temporary: the data source or the authentication service is unavailable with no valid previous data, or the real-time server (SSE, live chat) is at capacity.
 
 ## How to fix it
 
@@ -20,7 +20,6 @@ Retry with exponential backoff. Cached responses you already have remain valid.
 ```json
 {
   "type": "https://docs.galaxiesports.com/errors/degraded",
-  "title": "Service degraded",
   "status": 503,
   "code": "DEGRADED"
 }

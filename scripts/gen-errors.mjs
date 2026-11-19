@@ -23,7 +23,7 @@ export function render() {
     files.set(join(dir, 'meta.json'), JSON.stringify({ title: t.index, pages: ['index', ...ERRORS.map((e) => slugOf(e.code))] }, null, 2) + '\n');
     for (const e of ERRORS) {
       const x = e[lang];
-      const sample = JSON.stringify({ type: `https://docs.galaxiesports.com/errors/${slugOf(e.code)}`, title: e.en.title, status: e.status, code: e.code }, null, 2);
+      const sample = JSON.stringify({ type: `https://docs.galaxiesports.com/errors/${slugOf(e.code)}`, status: e.status, code: e.code }, null, 2);
       files.set(join(dir, `${slugOf(e.code)}.mdx`), `---\ntitle: "${e.code}"\ndescription: "${esc(x.title)}"\n---\n\n{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}\n\n**${t.status}:** \`${e.status}\`\n\n## ${t.what}\n\n${x.what}\n\n## ${t.fix}\n\n${x.fix}\n\n## ${t.example}\n\n\`\`\`json\n${sample}\n\`\`\`\n`);
     }
   }

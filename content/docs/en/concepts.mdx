@@ -35,7 +35,8 @@ Dates and times are returned in ISO 8601 in the `?tz=` time zone (any IANA zone;
 
 <Callout title="Language fallback">
 When there is no text in the requested locale, the API tries the language (`es-AR → es`), then English, and
-finally the official name. A locale outside the list returns [`400 INVALID_PARAMS`](/errors/invalid-params).
+finally the official name. A `?locale=` outside the list returns [`400 INVALID_PARAMS`](/errors/invalid-params); an
+unsupported `Accept-Language` falls back to `pt-BR`.
 </Callout>
 
 ## Caching and ETag
@@ -43,7 +44,7 @@ finally the official name. A locale outside the list returns [`400 INVALID_PARAM
 Every `200` response includes `ETag` and `Cache-Control`. Send the ETag back in `If-None-Match`: if nothing
 changed, the response is a `304` with no body.
 
-| Resource | CDN TTL |
+| Resource | Cache TTL |
 | --- | --- |
 | Countries, competitions, teams, venues, navigation | 24 h |
 | Squads and standings | 1 h |
@@ -54,7 +55,8 @@ changed, the response is a `304` with no body.
 | Semantic (derbies, profiles, glossary) | 24 h (derby head-to-head: 1 h) |
 | Images (logos, flags, photos) | 30 days, immutable |
 
-Important changes (score, status, where to watch) also purge the cache immediately and are delivered in
+Live data, today's schedule and where to watch are never kept at the edge. Important changes (score, status,
+where to watch) also purge the cache immediately and are delivered in
 [real time](/realtime).
 
 ```bash

@@ -1,7 +1,7 @@
 # Galaxie Sports Docs
 
 Documentação da API e dos produtos da Galaxie Sports, publicada em **docs.galaxiesports.com**
-(acesso com o login da Galaxie Sports). Repo privada, com CI/CD próprio, separada do monorepo.
+(acesso com o login da Galaxie Sports, issue #3). Repo privada, com CI/CD próprio, separada do monorepo.
 
 - Motor: [Fumadocs](https://fumadocs.dev) (Next.js + Tailwind), no estilo da documentação do shadcn.
 - Idiomas: inglês (principal, sem prefixo na URL), espanhol neutro (`/es`) e português (`/pt`).

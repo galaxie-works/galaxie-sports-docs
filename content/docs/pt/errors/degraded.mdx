@@ -9,7 +9,7 @@ description: "Serviço degradado"
 
 ## O que significa
 
-Raro: a fonte de dados está fora e não há dado anterior válido para responder.
+Raro e passageiro: a fonte de dados ou o serviço de autenticação está fora e não há dado anterior válido, ou o servidor de tempo real (SSE, chat ao vivo) está no limite.
 
 ## Como resolver
 
@@ -20,7 +20,6 @@ Tente de novo com espera exponencial. O que você já tem em cache continua vale
 ```json
 {
   "type": "https://docs.galaxiesports.com/errors/degraded",
-  "title": "Service degraded",
   "status": 503,
   "code": "DEGRADED"
 }

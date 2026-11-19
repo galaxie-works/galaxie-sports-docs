@@ -9,7 +9,7 @@ description: "Servicio degradado"
 
 ## Qué significa
 
-Poco común: la fuente de datos no está disponible y no hay datos previos válidos para responder.
+Poco común y temporal: la fuente de datos o el servicio de autenticación no está disponible y no hay datos previos válidos, o el servidor de tiempo real (SSE, chat en vivo) está al límite.
 
 ## Cómo resolverlo
 
@@ -20,7 +20,6 @@ Reintenta con espera exponencial. Las respuestas que ya tienes en caché siguen 
 ```json
 {
   "type": "https://docs.galaxiesports.com/errors/degraded",
-  "title": "Service degraded",
   "status": 503,
   "code": "DEGRADED"
 }
