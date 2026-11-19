@@ -1,0 +1,27 @@
+---
+title: "INVALID_KEY"
+description: "Clave inválida"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Estado HTTP:** `401`
+
+## Qué significa
+
+Falta el encabezado `x-galaxie-key`, o la clave es inválida, venció o fue revocada. En las rutas del aficionado, falta el token del aficionado (`Authorization: Bearer gft_…`) o venció.
+
+## Cómo resolverlo
+
+Verifica que tu backend envíe la clave vigente. Tras una rotación, la clave anterior deja de funcionar al terminar el período de gracia. Para tokens del aficionado, pide uno nuevo a tu servidor.
+
+## Ejemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/invalid-key",
+  "title": "Invalid key",
+  "status": 401,
+  "code": "INVALID_KEY"
+}
+```

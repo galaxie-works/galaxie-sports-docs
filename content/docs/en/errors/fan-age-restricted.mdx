@@ -1,0 +1,27 @@
+---
+title: "FAN_AGE_RESTRICTED"
+description: "Fan age restricted"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**HTTP status:** `403`
+
+## What it means
+
+The fan profile age band does not allow this action (for example, a teenager posting, or a child on a social route). `age_gate` tells what can unlock it.
+
+## How to fix it
+
+Follow `age_gate`: verify the age, ask for guardian consent or link the guardian account.
+
+## Example
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/fan-age-restricted",
+  "title": "Fan age restricted",
+  "status": 403,
+  "code": "FAN_AGE_RESTRICTED"
+}
+```

@@ -1,0 +1,27 @@
+---
+title: "MARKET_NOT_IN_PLAN"
+description: "Mercado fuera del plan"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Estado HTTP:** `403`
+
+## Qué significa
+
+El país solicitado no está entre los mercados de tu contrato (en rutas por país, como dónde ver).
+
+## Cómo resolverlo
+
+Pide un país de `tenant.markets` en `GET /v1/account`, o agrega el mercado a tu contrato.
+
+## Ejemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/market-not-in-plan",
+  "title": "Market not in plan",
+  "status": 403,
+  "code": "MARKET_NOT_IN_PLAN"
+}
+```

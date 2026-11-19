@@ -1,0 +1,16 @@
+{
+  "root": true,
+  "pages": [
+    "---Get started---",
+    "index",
+    "quickstart",
+    "authentication",
+    "concepts",
+    "---API---",
+    "modules-and-plans",
+    "realtime",
+    "errors",
+    "---Products---",
+    "...products"
+  ]
+}

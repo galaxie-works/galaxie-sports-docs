@@ -1,0 +1,27 @@
+---
+title: "INVALID_KEY"
+description: "Chave inválida"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Status HTTP:** `401`
+
+## O que significa
+
+O header `x-galaxie-key` não veio, ou a chave é inválida, venceu ou foi revogada. Nas rotas do torcedor, o token do torcedor (`Authorization: Bearer gft_…`) não veio ou venceu.
+
+## Como resolver
+
+Confira se o seu backend envia a chave atual. Depois de uma rotação, a chave antiga para de valer quando acaba o prazo de carência. Para o token do torcedor, peça outro ao seu servidor.
+
+## Exemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/invalid-key",
+  "title": "Invalid key",
+  "status": 401,
+  "code": "INVALID_KEY"
+}
+```

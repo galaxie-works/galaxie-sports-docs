@@ -1,0 +1,25 @@
+{
+  "title": "Errors",
+  "pages": [
+    "index",
+    "invalid-params",
+    "invalid-key",
+    "tenant-pending-review",
+    "tenant-rejected",
+    "trial-expired",
+    "subscription-suspended",
+    "tenant-cancelled",
+    "module-not-in-plan",
+    "market-not-in-plan",
+    "origin-not-allowed",
+    "publishable-key-not-allowed",
+    "not-found",
+    "fan-age-restricted",
+    "conflict",
+    "rate-limited",
+    "quota-exceeded",
+    "degraded",
+    "maintenance",
+    "internal-error"
+  ]
+}

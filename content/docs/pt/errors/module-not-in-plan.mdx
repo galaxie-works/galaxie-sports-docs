@@ -1,0 +1,27 @@
+---
+title: "MODULE_NOT_IN_PLAN"
+description: "Módulo fora do plano"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Status HTTP:** `403`
+
+## O que significa
+
+A rota, o esporte ou o tópico de tempo real é de um módulo que o seu contrato não inclui, ou a chave está restrita a menos módulos que o contrato.
+
+## Como resolver
+
+Consulte `GET /v1/account` (`key.effectiveModules`). Quando vem, o `upgrade_url` abre Planos e módulos no painel.
+
+## Exemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/module-not-in-plan",
+  "title": "Module not in plan",
+  "status": 403,
+  "code": "MODULE_NOT_IN_PLAN"
+}
+```

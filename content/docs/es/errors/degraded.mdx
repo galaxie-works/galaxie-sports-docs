@@ -1,0 +1,27 @@
+---
+title: "DEGRADED"
+description: "Servicio degradado"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Estado HTTP:** `503`
+
+## Qué significa
+
+Poco común: la fuente de datos no está disponible y no hay datos previos válidos para responder.
+
+## Cómo resolverlo
+
+Reintenta con espera exponencial. Las respuestas que ya tienes en caché siguen siendo válidas.
+
+## Ejemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/degraded",
+  "title": "Service degraded",
+  "status": 503,
+  "code": "DEGRADED"
+}
+```

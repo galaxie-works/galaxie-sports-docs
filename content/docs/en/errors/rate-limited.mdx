@@ -1,0 +1,27 @@
+---
+title: "RATE_LIMITED"
+description: "Rate limited"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**HTTP status:** `429`
+
+## What it means
+
+The per-route limit for the 60-second window was reached, or there are too many open SSE connections.
+
+## How to fix it
+
+Wait `retry-after` seconds. Honor `ETag` caching and prefer real time (SSE or webhooks) over short polling.
+
+## Example
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/rate-limited",
+  "title": "Rate limited",
+  "status": 429,
+  "code": "RATE_LIMITED"
+}
+```

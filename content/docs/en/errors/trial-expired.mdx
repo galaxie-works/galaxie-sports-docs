@@ -1,0 +1,27 @@
+---
+title: "TRIAL_EXPIRED"
+description: "Trial expired"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**HTTP status:** `401`
+
+## What it means
+
+The trial period ended without a subscription.
+
+## How to fix it
+
+Open `upgrade_url` from the response to choose a plan; keys work again right after.
+
+## Example
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/trial-expired",
+  "title": "Trial expired",
+  "status": 401,
+  "code": "TRIAL_EXPIRED"
+}
+```

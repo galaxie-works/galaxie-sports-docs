@@ -1,0 +1,27 @@
+---
+title: "INVALID_PARAMS"
+description: "Parâmetros inválidos"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Status HTTP:** `400`
+
+## O que significa
+
+Falta um parâmetro de consulta, de caminho ou um campo do corpo, ou o valor é inválido. A lista `errors` traz cada problema como `{ path, message }`.
+
+## Como resolver
+
+Corrija os campos listados em `errors` e envie de novo. Um locale fora da lista aceita também devolve este código.
+
+## Exemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/invalid-params",
+  "title": "Invalid parameters",
+  "status": 400,
+  "code": "INVALID_PARAMS"
+}
+```

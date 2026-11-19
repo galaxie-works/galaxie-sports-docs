@@ -1,0 +1,27 @@
+---
+title: "FAN_AGE_RESTRICTED"
+description: "Restricción por edad"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Estado HTTP:** `403`
+
+## Qué significa
+
+La franja de edad del perfil del aficionado no permite esta acción (por ejemplo, un adolescente publicando o un niño en una ruta social). `age_gate` indica qué puede liberarla.
+
+## Cómo resolverlo
+
+Sigue `age_gate`: verificar la edad, pedir la autorización del responsable o vincular su cuenta.
+
+## Ejemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/fan-age-restricted",
+  "title": "Fan age restricted",
+  "status": 403,
+  "code": "FAN_AGE_RESTRICTED"
+}
+```
