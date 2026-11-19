@@ -1,0 +1,111 @@
+/**
+ * Login das docs pelo console da Galaxie Sports (issue #3; lado do console: galaxie-works/galaxie-sports#1484).
+ *
+ * Sem sessão, o proxy manda o visitante para `<CONSOLE_URL>/docs-handoff?return=<caminho>`. O console exige o login
+ * de lá e devolve para `/auth/callback?pass=…` com um passe HMAC de 60 s assinado com `DOCS_SSO_SECRET` (o mesmo
+ * segredo nos dois lados). O callback troca o passe pela sessão das docs: um cookie assinado de 12 h.
+ *
+ * Web Crypto (sem `node:crypto`) para rodar igual no proxy e nas rotas.
+ */
+export const SESSION_COOKIE = 'gs_docs_session';
+export const SESSION_TTL_SEC = 12 * 60 * 60;
+const PASS_AUDIENCE = 'galaxie-docs';
+const SESSION_AUDIENCE = 'galaxie-docs-session';
+
+export interface Claims {
+  sub: string;
+  role: string;
+  aud: string;
+  exp: number;
+}
+
+const enc = new TextEncoder();
+
+function b64url(bytes: Uint8Array): string {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromB64url(s: string): Uint8Array {
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
+async function hmac(body: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, [
+    'sign',
+  ]);
+  return b64url(new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(body))));
+}
+
+function sameString(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function verify(token: string | undefined, secret: string, audience: string, now: number): Promise<Claims | null> {
+  if (!token) return null;
+  const [body, sig, extra] = token.split('.');
+  if (!body || !sig || extra !== undefined) return null;
+  if (!sameString(await hmac(body, secret), sig)) return null;
+  try {
+    const claims = JSON.parse(new TextDecoder().decode(fromB64url(body))) as Claims;
+    if (claims.aud !== audience || typeof claims.sub !== 'string' || claims.exp * 1000 < now) return null;
+    return claims;
+  } catch {
+    return null;
+  }
+}
+
+/** Passe de 60 s que o console manda no `/auth/callback`. */
+export const verifyPass = (token: string | undefined, secret: string, now = Date.now()) =>
+  verify(token, secret, PASS_AUDIENCE, now);
+
+/** Sessão das docs (cookie). */
+export const verifySession = (token: string | undefined, secret: string, now = Date.now()) =>
+  verify(token, secret, SESSION_AUDIENCE, now);
+
+export async function signSession(pass: Claims, secret: string, now = Date.now()): Promise<string> {
+  const claims: Claims = {
+    sub: pass.sub,
+    role: pass.role,
+    aud: SESSION_AUDIENCE,
+    exp: Math.floor(now / 1000) + SESSION_TTL_SEC,
+  };
+  const body = b64url(enc.encode(JSON.stringify(claims)));
+  return `${body}.${await hmac(body, secret)}`;
+}
+
+/** Só caminhos deste site (nada de URL absoluta nem `//host`). */
+export function safeReturn(raw: string | null | undefined): string {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) return '/';
+  return raw;
+}
+
+/** Onde fica o login (o host do console/site da Galaxie Sports). */
+export function consoleUrl(): string {
+  return (process.env.CONSOLE_URL || 'https://platform.galaxiesports.com').replace(/\/+$/, '');
+}
+
+/**
+ * Segredo do login. Em produção é obrigatório; no `pnpm dev` sem segredo o site abre sem login.
+ * `undefined` = login desligado (só fora de produção).
+ */
+export function ssoSecret(): string | undefined {
+  return process.env.DOCS_SSO_SECRET || undefined;
+}
+
+/**
+ * Origem pública do site para montar redirecionamentos: `DOCS_DOMAIN` em produção (atrás do Traefik o Next só vê o
+ * próprio bind, ex.: 0.0.0.0), senão o Host da requisição.
+ */
+export function publicOrigin(headers: Headers, fallback: string): string {
+  if (process.env.DOCS_DOMAIN) return `https://${process.env.DOCS_DOMAIN}`;
+  const host = headers.get('x-forwarded-host') ?? headers.get('host');
+  if (!host) return fallback;
+  const proto = headers.get('x-forwarded-proto') ?? new URL(fallback).protocol.replace(':', '');
+  return `${proto}://${host}`;
+}

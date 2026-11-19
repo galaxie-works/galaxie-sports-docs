@@ -15,6 +15,13 @@ pnpm install
 pnpm dev
 ```
 
+## Login
+
+Todo o site (inclusive busca e /errors) exige a sessão da Galaxie Sports. Sem sessão, o visitante vai para
+`<CONSOLE_URL>/docs-handoff`, faz o login de lá e volta por `/auth/callback` com um passe de 60 s; a sessão das docs
+fica num cookie assinado de 12 h. Variáveis em `.env.example`; `DOCS_SSO_SECRET` é o mesmo do console
+(galaxie-works/galaxie-sports#1486).
+
 ## Onde fica cada coisa
 
 | Caminho | O quê |
