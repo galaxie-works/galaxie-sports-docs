@@ -22,6 +22,9 @@ export default async function Page({ params }: Props) {
   );
 }
 
+// Só os idiomas e páginas que existem: caminho desconhecido dá 404 sem montar o layout (e sem a árvore de navegação).
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return source.generateParams();
 }

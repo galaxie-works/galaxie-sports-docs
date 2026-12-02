@@ -7,11 +7,12 @@ const localize = createI18nMiddleware(i18n);
 
 /**
  * Todo o site fica atrás do login da Galaxie Sports (issue #3), inclusive a busca e as páginas /errors.
- * Só o `/auth/callback` passa sem sessão: é ele que a abre.
+ * Só `/auth/callback` (abre a sessão) e `/auth/logout` (fecha) passam sem sessão. Qualquer outro caminho, inclusive
+ * `/auth/x` ou com ponto no nome, passa pelo login: senão o 404 mostraria a árvore de navegação.
  */
 export default async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  if (pathname.startsWith('/auth/')) return NextResponse.next();
+  if (pathname === '/auth/callback' || pathname === '/auth/logout') return NextResponse.next();
 
   const secret = ssoSecret();
   if (!secret) {
@@ -28,6 +29,6 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Tudo menos os arquivos do Next e arquivos com extensão.
-  matcher: ['/((?!_next|.*\\..*).*)'],
+  // Tudo menos os arquivos estáticos do Next e o favicon. Caminho com ponto também passa pelo login.
+  matcher: ['/((?!_next/static|_next/image|favicon\\.ico).*)'],
 };
