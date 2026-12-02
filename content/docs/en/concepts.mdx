@@ -41,7 +41,7 @@ unsupported `Accept-Language` falls back to `pt-BR`.
 
 ## Caching and ETag
 
-Every `200` response includes `ETag` and `Cache-Control`. Send the ETag back in `If-None-Match`: if nothing
+Every cached `200` read includes `ETag` and `Cache-Control` (account routes, the stream token and SSE do not). Send the ETag back in `If-None-Match`: if nothing
 changed, the response is a `304` with no body.
 
 | Resource | Cache TTL |
@@ -49,7 +49,7 @@ changed, the response is a `304` with no body.
 | Countries, competitions, teams, venues, navigation | 24 h |
 | Squads and standings | 1 h |
 | Today's schedule | 5 min |
-| Live event | 5–15 s |
+| Live event | 10 s |
 | Where to watch | 60 s |
 | AI preview and recap | 1 h |
 | Semantic (derbies, profiles, glossary) | 24 h (derby head-to-head: 1 h) |

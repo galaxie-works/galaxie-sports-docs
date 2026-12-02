@@ -19,8 +19,9 @@ Every route lives under `https://api.galaxiesports.com`.
 
 ### Get a key
 
-Create a key in the dashboard under **Keys**. The full key is shown only once: store it in your secrets
-vault. Use a `gs_test_…` key while you build; it returns the same data with separate usage.
+Your secret keys (`gs_live_…` and `gs_test_…`) are shown once, when your account is created: store them in
+your secrets vault. To issue a new one later, rotate it with `POST /v1/account/keys/rotate` (see
+[Authentication](/authentication)). Use a `gs_test_…` key while you build; it returns the same data with separate usage.
 
 </Step>
 <Step>

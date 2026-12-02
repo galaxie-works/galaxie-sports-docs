@@ -14,6 +14,7 @@ The same key reaches everything your plan includes. Plans and their prices are l
 | Where to watch | `where_to_watch` | Confirmed broadcast options per event and country, plus the `where_to_watch.changed` topic |
 | Semantic | `semantic` | Team identity (nicknames, fan base, chants), derbies with head-to-head records, rivals, glossary and microcopy per market |
 | Live Intelligence | `live_intelligence` | Pre-match preview and post-match recap generated from the facts (with sources), plus the `event.context_published` topic |
+| Odds | `odds` | Pre-match odds per event, as a consensus across bookmakers (`/v1/events/{id}/odds`) |
 | Multi-sport | `multisport` | Olympics and Pan American Games: editions, medal table, schedule, events, delegations and history |
 
 Beyond modules, each contract can restrict **markets** (countries, for per-country routes such as where to
@@ -43,7 +44,7 @@ the module, its routes answer [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-p
 | Route from a module you have not licensed | [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan) |
 | Sport outside your contract (schedule, mirror, stream) | [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan) |
 | Country outside your markets (for example where to watch) | [`403 MARKET_NOT_IN_PLAN`](/errors/market-not-in-plan) |
-| Real-time topic from a module you have not licensed | Not delivered |
+| Real-time topic from a module you have not licensed | Left out of the default list; `403 MODULE_NOT_IN_PLAN` if you ask for it in `?topics=` |
 
 <Callout title="No information is still a response">
 With the module licensed and no reliable option for the match, where to watch returns `200` with
