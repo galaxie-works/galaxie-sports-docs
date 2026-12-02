@@ -2,3 +2,5 @@ node_modules
 .next
 .source
 .git
+.env*
+!.env.example
