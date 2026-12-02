@@ -41,7 +41,7 @@ nombre oficial. Un `?locale=` fuera de la lista devuelve [`400 INVALID_PARAMS`](
 
 ## Caché y ETag
 
-Toda respuesta `200` incluye `ETag` y `Cache-Control`. Devuelve el ETag en `If-None-Match`: si nada cambió, la
+Toda lectura `200` en caché incluye `ETag` y `Cache-Control` (las rutas de cuenta, el token del stream y SSE no). Devuelve el ETag en `If-None-Match`: si nada cambió, la
 respuesta es un `304` sin cuerpo.
 
 | Recurso | TTL de caché |
@@ -49,7 +49,7 @@ respuesta es un `304` sin cuerpo.
 | Países, competiciones, equipos, estadios, navegación | 24 h |
 | Planteles y tablas | 1 h |
 | Agenda del día | 5 min |
-| Evento en vivo | 5–15 s |
+| Evento en vivo | 10 s |
 | Dónde ver | 60 s |
 | Previa y resumen con IA | 1 h |
 | Semántica (clásicos, perfiles, glosario) | 24 h (historial del clásico: 1 h) |

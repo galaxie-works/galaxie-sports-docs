@@ -20,7 +20,8 @@ compacta (o tópico, os campos que mudaram e os valores novos); para o estado co
 | `where_to_watch` | `where_to_watch.changed` | Opção de transmissão incluída, corrigida ou retirada | `where_to_watch` |
 | `context` | `event.context_published` | Prévia ou resumo com IA publicado ou revisado | `live_intelligence` |
 
-Tópico de um módulo não licenciado não é entregue.
+Tópico de um módulo não licenciado fica fora da lista padrão. Pedir explicitamente em `?topics=` responde
+[`403 MODULE_NOT_IN_PLAN`](/pt/errors/module-not-in-plan).
 
 ## SSE: `GET /v1/stream`
 
@@ -39,7 +40,7 @@ Cada mensagem traz `id:`, `event:` (o tópico) e `data:` (JSON). O stream começ
 - A entrega é pelo menos uma vez, na ordem do `id`: trate as mudanças como idempotentes pelo `id`.
 - A retomada guarda até 5000 mudanças; além disso vem `event: replay_truncated` e o cliente recarrega o estado pela REST.
 - Há um limite de conexões simultâneas por contrato; acima dele, [`429 RATE_LIMITED`](/pt/errors/rate-limited) com `retry-after`. Quando o próprio servidor está no limite, a resposta é [`503 DEGRADED`](/pt/errors/degraded), também com `retry-after`.
-- O tempo real (SSE e webhooks) não está disponível no trial: responde [`403 MODULE_NOT_IN_PLAN`](/pt/errors/module-not-in-plan).
+- No trial, o SSE funciona (até 5 conexões) e os webhooks não são entregues.
 
 <Tabs items={['Servidor (Node)', 'Navegador', 'curl']}>
 <Tab value="Servidor (Node)">
@@ -60,12 +61,31 @@ for (;;) {
 <Tab value="Navegador">
 
 ```ts
-// O seu backend chama POST /v1/stream/token com a chave e devolve um token de 5 minutos.
-// A chave nunca chega ao navegador.
-const { token } = await fetch('/stream-token').then((r) => r.json());
-const es = new EventSource(`https://api.galaxiesports.com/v1/stream?topics=score&token=${token}`);
-es.addEventListener('event.score_changed', (e) => updateScore(JSON.parse(e.data)));
+// O seu backend chama POST /v1/stream/token com a chave e devolve `data.token` (vale 5 minutos para
+// abrir o stream). A chave nunca chega ao navegador.
+let lastId = '';
+async function open() {
+  const { data } = await fetch('/stream-token').then((r) => r.json());
+  const url = new URL('https://api.galaxiesports.com/v1/stream');
+  url.searchParams.set('topics', 'score');
+  url.searchParams.set('token', data.token);
+  if (lastId) url.searchParams.set('last_event_id', lastId);
+  const es = new EventSource(url);
+  es.addEventListener('event.score_changed', (e) => {
+    lastId = e.lastEventId;
+    updateScore(JSON.parse(e.data));
+  });
+  // O token só abre um stream dentro dos 5 minutos, então uma reconexão automática pode falhar depois:
+  // no erro, peça um token novo e retome do último id.
+  es.onerror = () => {
+    es.close();
+    setTimeout(open, 3000);
+  };
+}
+open();
 ```
+
+Stream no navegador é de outra origem: peça à Galaxie para autorizar a origem do seu site antes de ir para produção.
 
 </Tab>
 <Tab value="curl">
@@ -114,7 +134,7 @@ export function verify(raw: string, header: string | undefined, secret: string, 
 ```
 
 Além dos tópicos de dados acima, os módulos de engajamento têm tópicos próprios de webhook (por exemplo
-`chat.room.opened`, `game.prediction.scored`, `shop.click.registered`, `cosmos.balance.low`, `fan.profile.deleted`).
+`game.prediction.scored`, `game.card.granted` e `game.level.reached`).
 Cada um só aparece para contratos com o módulo ligado, e leva só o `profile_id` opaco do torcedor, nunca e-mail nem
 documento.
 
@@ -123,7 +143,7 @@ documento.
 Qualquer resposta fora de 2xx (redirecionamento incluso) ou mais lenta que 10 s conta como falha. A Galaxie tenta de
 novo com espera exponencial (10 s, 20 s, 40 s…, até 1 h), por até 10 tentativas; depois, a entrega vai para uma fila
 de reprocessamento. Um webhook que segue falhando (24 h por padrão) é desligado e aparece como
-**Desligado por falhas**; corrija, religue e reprocesse a fila. Responda rápido e processe de forma assíncrona.
+**Desativado por falhas**; corrija, religue e reprocesse a fila. Responda rápido e processe de forma assíncrona.
 
 ## Polling (clientes simples)
 

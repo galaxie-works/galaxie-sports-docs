@@ -87,7 +87,7 @@ export const ERRORS = [
     code: 'CONFLICT', status: 409,
     en: { title: 'Conflict', what: 'The request conflicts with the current state, for example rotating a key that was already rotated, or voting twice in a poll.', fix: 'Read the current state and retry with the right resource (for keys, rotate the new one).' },
     es: { title: 'Conflicto', what: 'La solicitud entra en conflicto con el estado actual, por ejemplo al rotar una clave ya rotada o votar dos veces en una encuesta.', fix: 'Lee el estado actual y reintenta con el recurso correcto (en claves, rota la nueva).' },
-    pt: { title: 'Conflito', what: 'A requisição conflita com o estado atual, por exemplo girar uma chave já girada ou votar duas vezes numa enquete.', fix: 'Leia o estado atual e tente de novo com o recurso certo (em chaves, gire a nova).' },
+    pt: { title: 'Conflito', what: 'A requisição conflita com o estado atual, por exemplo rotacionar uma chave já rotacionada ou votar duas vezes numa enquete.', fix: 'Leia o estado atual e tente de novo com o recurso certo (em chaves, rotacione a nova).' },
   },
   {
     code: 'RATE_LIMITED', status: 429,

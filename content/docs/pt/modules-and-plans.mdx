@@ -14,6 +14,7 @@ página explica o que cada módulo libera.
 | Onde assistir | `where_to_watch` | Opções de transmissão confirmadas por evento e país, mais o tópico `where_to_watch.changed` |
 | Semântica | `semantic` | Identidade do time (apelidos, torcida, cantos), clássicos com retrospecto, rivais, glossário e microcopy por mercado |
 | Live Intelligence | `live_intelligence` | Prévia e resumo gerados a partir dos fatos (com fontes), mais o tópico `event.context_published` |
+| Odds | `odds` | Odds pré-jogo por evento, em consenso entre as casas de apostas (`/v1/events/{id}/odds`) |
 | Multiesporte | `multisport` | Olimpíadas e Pan-Americano: edições, quadro de medalhas, agenda, provas, delegações e histórico |
 
 Além dos módulos, cada contrato pode restringir **mercados** (países, em rotas por país como onde assistir) e
@@ -43,7 +44,7 @@ rotas dele respondem [`403 MODULE_NOT_IN_PLAN`](/pt/errors/module-not-in-plan) c
 | Rota de um módulo não licenciado | [`403 MODULE_NOT_IN_PLAN`](/pt/errors/module-not-in-plan) |
 | Esporte fora do contrato (agenda, espelho, stream) | [`403 MODULE_NOT_IN_PLAN`](/pt/errors/module-not-in-plan) |
 | País fora dos seus mercados (por exemplo, onde assistir) | [`403 MARKET_NOT_IN_PLAN`](/pt/errors/market-not-in-plan) |
-| Tópico de tempo real de um módulo não licenciado | Não é entregue |
+| Tópico de tempo real de um módulo não licenciado | Fica fora da lista padrão; `403 MODULE_NOT_IN_PLAN` se pedir em `?topics=` |
 
 <Callout title="Sem informação também é resposta">
 Com o módulo licenciado e sem opção confiável para o jogo, onde assistir devolve `200` com `status: "unknown"`,

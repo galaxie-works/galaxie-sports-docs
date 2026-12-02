@@ -12,7 +12,7 @@ Envía `x-galaxie-key: <tu clave>` en todas las rutas `/v1` y `/mirror`. Solo `/
 
 | Ítem | Cómo funciona |
 | --- | --- |
-| Formato | `gs_live_…` (producción) o `gs_test_…` (pruebas: mismos datos, 60 sol./min por ruta y uso separado), con un prefijo público de 12 caracteres y un dígito verificador al final |
+| Formato | `gs_live_…` (producción) o `gs_test_…` (pruebas: mismos datos, 60 sol./min por ruta y uso separado), con un prefijo público de 12 caracteres y una suma de verificación al final |
 | Visibilidad | La clave completa se muestra una sola vez, al crearla o rotarla. Galaxie guarda solo su hash |
 | Alcances | Una clave puede limitarse a algunos módulos del contrato |
 | Revocación | Revocaciones, suspensiones y cambios de plan valen en la API en hasta 60 segundos; las respuestas ya guardadas en el borde pueden durar hasta 15 minutos |
@@ -30,7 +30,7 @@ puede ir en el código del front-end porque:
 
 - solo funciona desde los orígenes que listas en `allowed_origins` al crearla; una solicitud desde otro origen, o
   sin `Origin` ni `Referer`, recibe [`403 ORIGIN_NOT_ALLOWED`](/es/errors/origin-not-allowed);
-- solo lee (`GET`) la API `/v1`. Escrituras, rutas de cuenta, SSE y el espejo devuelven
+- solo lee (`GET`) la API `/v1`. Escrituras, rutas de cuenta, `/v1/stream` y el espejo devuelven
   [`403 PUBLISHABLE_KEY_NOT_ALLOWED`](/es/errors/publishable-key-not-allowed).
 
 ## Consulta tu contrato

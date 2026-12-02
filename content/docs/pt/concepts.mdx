@@ -40,7 +40,7 @@ suportado cai em `pt-BR`.
 
 ## Cache e ETag
 
-Toda resposta `200` traz `ETag` e `Cache-Control`. Devolva o ETag em `If-None-Match`: se nada mudou, a resposta é um
+Toda leitura `200` em cache traz `ETag` e `Cache-Control` (rotas de conta, o token do stream e o SSE não). Devolva o ETag em `If-None-Match`: se nada mudou, a resposta é um
 `304` sem corpo.
 
 | Recurso | TTL do cache |
@@ -48,7 +48,7 @@ Toda resposta `200` traz `ETag` e `Cache-Control`. Devolva o ETag em `If-None-Ma
 | Países, competições, times, estádios, navegação | 24 h |
 | Elencos e tabelas | 1 h |
 | Agenda do dia | 5 min |
-| Evento ao vivo | 5–15 s |
+| Evento ao vivo | 10 s |
 | Onde assistir | 60 s |
 | Prévia e resumo com IA | 1 h |
 | Semântica (clássicos, perfis, glossário) | 24 h (confronto do clássico: 1 h) |

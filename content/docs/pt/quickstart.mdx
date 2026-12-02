@@ -19,7 +19,9 @@ Todas as rotas ficam em `https://api.galaxiesports.com`.
 
 ### Pegue uma chave
 
-Crie uma chave no painel, em **Chaves**. A chave completa aparece uma vez só: guarde no seu cofre de segredos. Use
+As suas chaves secretas (`gs_live_…` e `gs_test_…`) aparecem uma vez só, na criação da conta: guarde no seu
+cofre de segredos. Para emitir uma nova depois, rotacione com `POST /v1/account/keys/rotate` (veja
+[Autenticação](/pt/authentication)). Use
 uma chave `gs_test_…` enquanto desenvolve; ela devolve os mesmos dados, com uso separado.
 
 </Step>
@@ -28,7 +30,7 @@ uma chave `gs_test_…` enquanto desenvolve; ela devolve os mesmos dados, com us
 ### Faça a primeira chamada
 
 Envie a chave no header `x-galaxie-key`, do seu backend. A ficha de um time traz, numa chamada só, a posição em
-cada competição, a fase recente, os últimos jogos e o próximo:
+cada competição, a forma recente, os últimos jogos e o próximo:
 
 <Tabs items={['curl', 'Node', 'Python']}>
 <Tab value="curl">
@@ -68,7 +70,7 @@ team = requests.get(
 
 ### Siga os IDs
 
-Toda entidade tem um ID canônico (UUID) que liga as respostas: o `event_id` da fase recente abre o evento,
+Toda entidade tem um ID canônico (UUID) que liga as respostas: o `event_id` da forma recente abre o evento,
 `venue.id` abre o estádio e `competition.slug` abre a competição. Para listar os jogos do time a partir de uma data:
 
 ```bash

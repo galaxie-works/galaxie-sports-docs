@@ -19,8 +19,9 @@ Todas las rutas están bajo `https://api.galaxiesports.com`.
 
 ### Obtén una clave
 
-Crea una clave en el panel, en **Claves**. La clave completa se muestra una sola vez: guárdala en tu gestor de
-secretos. Usa una clave `gs_test_…` mientras desarrollas; devuelve los mismos datos con uso separado.
+Tus claves secretas (`gs_live_…` y `gs_test_…`) se muestran una sola vez, al crear tu cuenta: guárdalas en tu
+gestor de secretos. Para emitir una nueva después, rótala con `POST /v1/account/keys/rotate` (ver
+[Autenticación](/es/authentication)). Usa una clave `gs_test_…` mientras desarrollas; devuelve los mismos datos con uso separado.
 
 </Step>
 <Step>

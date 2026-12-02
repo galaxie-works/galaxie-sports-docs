@@ -12,8 +12,8 @@ são públicas. Sem chave, ou com uma inválida, a resposta é [`401 INVALID_KEY
 
 | Item | Como funciona |
 | --- | --- |
-| Formato | `gs_live_…` (produção) ou `gs_test_…` (teste: mesmos dados, 60 req/min por rota e uso separado), com um prefixo público de 12 caracteres e um dígito verificador no fim |
-| Visibilidade | A chave completa aparece uma vez só, ao criar ou girar. A Galaxie guarda só o hash |
+| Formato | `gs_live_…` (produção) ou `gs_test_…` (teste: mesmos dados, 60 req/min por rota e uso separado), com um prefixo público de 12 caracteres e um checksum no fim |
+| Visibilidade | A chave completa aparece uma vez só, ao criar ou rotacionar. A Galaxie guarda só o hash |
 | Escopos | Uma chave pode ficar restrita a alguns módulos do contrato |
 | Revogação | Revogações, suspensões e mudanças de plano valem na API em até 60 segundos; respostas já guardadas na borda podem durar até 15 minutos |
 
@@ -30,7 +30,7 @@ Widgets e páginas que chamam a API direto do navegador usam uma **chave public�
 
 - só funciona a partir das origens listadas em `allowed_origins` ao criar; uma requisição de outra origem, ou sem
   `Origin` e sem `Referer`, recebe [`403 ORIGIN_NOT_ALLOWED`](/pt/errors/origin-not-allowed);
-- só lê (`GET`) a API `/v1`. Escrita, rotas de conta, SSE e o espelho devolvem
+- só lê (`GET`) a API `/v1`. Escrita, rotas de conta, `/v1/stream` e o espelho devolvem
   [`403 PUBLISHABLE_KEY_NOT_ALLOWED`](/pt/errors/publishable-key-not-allowed).
 
 ## Consulte o seu contrato
@@ -48,8 +48,8 @@ Também em autoatendimento: `GET /v1/account/keys` lista as chaves (só metadado
 válida por `graceSeconds`: 86400 (24 h) por padrão, `0` revoga na hora, 7 dias no máximo. Distribua a chave nova
 nos seus servidores dentro desse prazo.
 
-Cada chave gira uma vez só. Girar de novo a chave antiga durante a carência devolve
-[`409 CONFLICT`](/pt/errors/conflict): gire a nova. A rotação também devolve `409` quando o ambiente já tem 5 chaves
+Cada chave é rotacionada uma vez só. Rotacionar de novo a chave antiga durante a carência devolve
+[`409 CONFLICT`](/pt/errors/conflict): rotacione a nova. A rotação também devolve `409` quando o ambiente já tem 5 chaves
 válidas; revogue uma antes.
 
 ```bash

@@ -21,7 +21,8 @@ REST del evento.
 | `where_to_watch` | `where_to_watch.changed` | Opción de transmisión agregada, corregida o retirada | `where_to_watch` |
 | `context` | `event.context_published` | Previa o resumen con IA publicado o revisado | `live_intelligence` |
 
-Un tópico de un módulo que no licenciaste no se entrega.
+Un tópico de un módulo que no licenciaste queda fuera de la lista por defecto. Pedirlo explícitamente en
+`?topics=` responde [`403 MODULE_NOT_IN_PLAN`](/es/errors/module-not-in-plan).
 
 ## SSE: `GET /v1/stream`
 
@@ -40,7 +41,7 @@ Cada mensaje trae `id:`, `event:` (el tópico) y `data:` (JSON). El stream empie
 - La entrega es al menos una vez, en orden de `id`: trata los cambios como idempotentes por su `id`.
 - La reanudación guarda hasta 5000 cambios; más allá, recibes `event: replay_truncated` y debes recargar el estado por REST.
 - Hay un límite de conexiones simultáneas por contrato; por encima, [`429 RATE_LIMITED`](/es/errors/rate-limited) con `retry-after`. Cuando el propio servidor está al límite, la respuesta es [`503 DEGRADED`](/es/errors/degraded), también con `retry-after`.
-- El tiempo real (SSE y webhooks) no está disponible durante la prueba: responde [`403 MODULE_NOT_IN_PLAN`](/es/errors/module-not-in-plan).
+- Durante la prueba, SSE funciona (hasta 5 conexiones) y los webhooks no se entregan.
 
 <Tabs items={['Servidor (Node)', 'Navegador', 'curl']}>
 <Tab value="Servidor (Node)">
@@ -61,12 +62,31 @@ for (;;) {
 <Tab value="Navegador">
 
 ```ts
-// Tu backend llama a POST /v1/stream/token con la clave y devuelve un token de 5 minutos.
-// La clave nunca llega al navegador.
-const { token } = await fetch('/stream-token').then((r) => r.json());
-const es = new EventSource(`https://api.galaxiesports.com/v1/stream?topics=score&token=${token}`);
-es.addEventListener('event.score_changed', (e) => updateScore(JSON.parse(e.data)));
+// Tu backend llama a POST /v1/stream/token con la clave y devuelve `data.token` (válido 5 minutos para
+// abrir el stream). La clave nunca llega al navegador.
+let lastId = '';
+async function open() {
+  const { data } = await fetch('/stream-token').then((r) => r.json());
+  const url = new URL('https://api.galaxiesports.com/v1/stream');
+  url.searchParams.set('topics', 'score');
+  url.searchParams.set('token', data.token);
+  if (lastId) url.searchParams.set('last_event_id', lastId);
+  const es = new EventSource(url);
+  es.addEventListener('event.score_changed', (e) => {
+    lastId = e.lastEventId;
+    updateScore(JSON.parse(e.data));
+  });
+  // El token solo abre un stream dentro de sus 5 minutos, así que una reconexión automática puede fallar después:
+  // ante un error, pide un token nuevo y retoma desde el último id.
+  es.onerror = () => {
+    es.close();
+    setTimeout(open, 3000);
+  };
+}
+open();
 ```
+
+Los streams en el navegador son de otro origen: pide a Galaxie que autorice el origen de tu sitio antes de salir a producción.
 
 </Tab>
 <Tab value="curl">
@@ -115,8 +135,7 @@ export function verify(raw: string, header: string | undefined, secret: string, 
 ```
 
 Además de los tópicos de datos de arriba, los módulos de participación tienen sus propios tópicos de webhook (por
-ejemplo `chat.room.opened`, `game.prediction.scored`, `shop.click.registered`, `cosmos.balance.low`,
-`fan.profile.deleted`). Cada uno aparece solo para contratos con su módulo activo, y lleva solo el `profile_id`
+ejemplo `game.prediction.scored`, `game.card.granted` y `game.level.reached`). Cada uno aparece solo para contratos con su módulo activo, y lleva solo el `profile_id`
 opaco del aficionado, nunca un correo ni un documento.
 
 ### Reintentos
