@@ -3,12 +3,18 @@
  *
  * Sem sessão, o proxy manda o visitante para `<CONSOLE_URL>/docs-handoff?return=<caminho>`. O console exige o login
  * de lá e devolve para `/auth/callback?pass=…` com um passe HMAC de 60 s assinado com `DOCS_SSO_SECRET` (o mesmo
- * segredo nos dois lados). O callback troca o passe pela sessão das docs: um cookie assinado de 12 h.
+ * segredo nos dois lados). O callback troca o passe pela sessão das docs: um cookie assinado de 1 h. Vencida, a volta ao console é
+ * silenciosa enquanto a sessão de lá vale; perder o acesso no console tira o das docs em até 1 h. Revogação de
+ * emergência: trocar o `DOCS_SSO_SECRET` nos dois lados.
  *
  * Web Crypto (sem `node:crypto`) para rodar igual no proxy e nas rotas.
  */
 export const SESSION_COOKIE = 'gs_docs_session';
-export const SESSION_TTL_SEC = 12 * 60 * 60;
+export const SESSION_TTL_SEC = 60 * 60;
+/** Folga para relógios diferentes entre o console e as docs. */
+const CLOCK_LEEWAY_SEC = 30;
+/** Segredo curto pode ser quebrado offline a partir de um passe ou cookie. */
+export const MIN_SECRET_LENGTH = 32;
 const PASS_AUDIENCE = 'galaxie-docs';
 const SESSION_AUDIENCE = 'galaxie-docs-session';
 
@@ -17,6 +23,7 @@ export interface Claims {
   role: string;
   aud: string;
   exp: number;
+  jti?: string;
 }
 
 const enc = new TextEncoder();
@@ -53,16 +60,34 @@ async function verify(token: string | undefined, secret: string, audience: strin
   if (!sameString(await hmac(body, secret), sig)) return null;
   try {
     const claims = JSON.parse(new TextDecoder().decode(fromB64url(body))) as Claims;
-    if (claims.aud !== audience || typeof claims.sub !== 'string' || claims.exp * 1000 < now) return null;
+    if (claims.aud !== audience || typeof claims.sub !== 'string' || typeof claims.exp !== 'number') return null;
+    if ((claims.exp + CLOCK_LEEWAY_SEC) * 1000 < now) return null;
     return claims;
   } catch {
     return null;
   }
 }
 
-/** Passe de 60 s que o console manda no `/auth/callback`. */
-export const verifyPass = (token: string | undefined, secret: string, now = Date.now()) =>
-  verify(token, secret, PASS_AUDIENCE, now);
+/**
+ * Passes já usados (por assinatura), guardados até vencerem. O passe vem na URL e pode ficar em histórico ou log de
+ * proxy; usar uma vez só impede que quem o leia depois abra outra sessão. Um contêiner de docs só, então memória basta.
+ */
+const usedPasses = new Map<string, number>();
+
+function claimOnce(token: string, exp: number, now: number): boolean {
+  for (const [key, until] of usedPasses) if (until < now) usedPasses.delete(key);
+  const sig = token.slice(token.lastIndexOf('.') + 1);
+  if (usedPasses.has(sig)) return false;
+  usedPasses.set(sig, (exp + CLOCK_LEEWAY_SEC) * 1000);
+  return true;
+}
+
+/** Passe de 60 s que o console manda no `/auth/callback`. Vale uma vez só. */
+export async function verifyPass(token: string | undefined, secret: string, now = Date.now()): Promise<Claims | null> {
+  const claims = await verify(token, secret, PASS_AUDIENCE, now);
+  if (!claims || !token || !claimOnce(token, claims.exp, now)) return null;
+  return claims;
+}
 
 /** Sessão das docs (cookie). */
 export const verifySession = (token: string | undefined, secret: string, now = Date.now()) =>
@@ -106,7 +131,13 @@ export function consoleUrl(): string {
  * `undefined` = login desligado (só fora de produção).
  */
 export function ssoSecret(): string | undefined {
-  return process.env.DOCS_SSO_SECRET || undefined;
+  const secret = process.env.DOCS_SSO_SECRET || undefined;
+  if (secret && secret.length < MIN_SECRET_LENGTH) {
+    // Curto demais conta como não configurado: em produção o proxy responde 503 em vez de aceitar um segredo fraco.
+    console.error(`DOCS_SSO_SECRET tem menos de ${MIN_SECRET_LENGTH} caracteres; login das docs desligado`);
+    return undefined;
+  }
+  return secret;
 }
 
 /**
