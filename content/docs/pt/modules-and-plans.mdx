@@ -1,0 +1,58 @@
+---
+title: Módulos e planos
+description: O seu contrato define módulos (grupos de rotas), mercados (países) e esportes.
+---
+
+A mesma chave alcança tudo o que o plano inclui. Os planos e preços ficam no painel, em **Planos e módulos**; esta
+página explica o que cada módulo libera.
+
+## Módulos de dados
+
+| Módulo | Identificador | O que libera |
+| --- | --- | --- |
+| Core Data | `core_data` | Catálogo, agenda, eventos, times, pessoas, estádios, contexto da competição, placar, status e lances em tempo real, e o espelho compatível |
+| Onde assistir | `where_to_watch` | Opções de transmissão confirmadas por evento e país, mais o tópico `where_to_watch.changed` |
+| Semântica | `semantic` | Identidade do time (apelidos, torcida, cantos), clássicos com retrospecto, rivais, glossário e microcopy por mercado |
+| Live Intelligence | `live_intelligence` | Prévia e resumo gerados a partir dos fatos (com fontes), mais o tópico `event.context_published` |
+| Odds | `odds` | Odds pré-jogo por evento, em consenso entre as casas de apostas (`/v1/events/{id}/odds`) |
+| Multiesporte | `multisport` | Olimpíadas e Pan-Americano: edições, quadro de medalhas, agenda, provas, delegações e histórico |
+
+Além dos módulos, cada contrato pode restringir **mercados** (países, em rotas por país como onde assistir) e
+**esportes**. O limite por minuto e a cota diária também variam por plano.
+
+As rotas de conta (`/v1/account/*`) não exigem módulo: todo contrato consulta o próprio plano, chaves e uso.
+
+## Módulos de engajamento
+
+Os módulos do torcedor são contratados à parte, um a um, e não fazem parte de nenhum plano por padrão. Cada um tem
+uma faixa (por exemplo, o pico de pessoas simultâneas no chat) e o uso do mês aparece no painel. Sem o módulo, as
+rotas dele respondem [`403 MODULE_NOT_IN_PLAN`](/pt/errors/module-not-in-plan) como as outras.
+
+| Módulo | Identificador | O que libera |
+| --- | --- | --- |
+| Chat ao vivo | `live_chat` | Match Room: a conversa ao vivo do jogo, com moderação |
+| Comunidades | `communities` | Community App com Feed, Community Chat e membros, sempre atrás do seu login |
+| Gamificação | `gamification` | Palpites, Conquistas, Cartas, Ranking por país, as suas Campanhas e Prêmios |
+| Shopping | `shopping` | Produtos das entidades da página (times, competição, atleta) nas lojas do país |
+| Cosmos AI | `cosmos_ai` | Moderação assistida e um assistente no painel, cobrados em créditos |
+| Verificação de idade | `age_verification` | Comprovação de idade do torcedor feita pela Galaxie (rosto, com documento na dúvida), cobrada por verificação |
+
+## Fora do contrato
+
+| Situação | Resposta |
+| --- | --- |
+| Rota de um módulo não licenciado | [`403 MODULE_NOT_IN_PLAN`](/pt/errors/module-not-in-plan) |
+| Esporte fora do contrato (agenda, espelho, stream) | [`403 MODULE_NOT_IN_PLAN`](/pt/errors/module-not-in-plan) |
+| País fora dos seus mercados (por exemplo, onde assistir) | [`403 MARKET_NOT_IN_PLAN`](/pt/errors/market-not-in-plan) |
+| Tópico de tempo real de um módulo não licenciado | Fica fora da lista padrão; `403 MODULE_NOT_IN_PLAN` se pedir em `?topics=` |
+
+<Callout title="Sem informação também é resposta">
+Com o módulo licenciado e sem opção confiável para o jogo, onde assistir devolve `200` com `status: "unknown"`,
+`options: []` e uma `message` no idioma pedido. O evento continua existindo.
+</Callout>
+
+## Veja o que a sua chave libera
+
+`GET /v1/account` devolve `tenant.modules`, `tenant.markets`, `tenant.sports` e `key.effectiveModules` (o que a
+chave em uso libera de fato). Uma chave com escopo menor que o contrato recebe `403` nas rotas dos módulos que
+ficaram de fora.

@@ -1,0 +1,96 @@
+---
+title: Conceitos
+description: Identificadores, idioma e fuso, cache, imagens, paginação, erros e versionamento.
+---
+
+## IDs canônicos
+
+Toda entidade (competição, temporada, time, pessoa, evento, estádio) tem o seu ID Galaxie, um UUID estável. Ele não
+muda quando a fonte de dados muda e é o mesmo em todos os locales. Use como chave no seu banco.
+
+- Competições aceitam o UUID ou o slug.
+- Clássicos usam o slug. As rotas semânticas de time aceitam o UUID ou o slug do perfil (`/v1/teams/palmeiras/semantic`).
+- `external_ids` (times, competições, pessoas) traz os IDs das fontes de origem, para cruzar com uma base que você já tem.
+- As respostas se ligam pelos IDs: `participants[].id` do evento abre o time, `venue.id` abre o estádio e `competition.slug` abre a competição.
+
+## Locales e fusos
+
+Nomes, apelidos, fases e textos voltam no idioma do mercado. Envie `?locale=` (tem prioridade) ou o header
+`Accept-Language`; sem nenhum, vale `pt-BR`. A resposta traz `Content-Language`.
+
+| Locale | Mercado |
+| --- | --- |
+| `pt-BR` | Brasil |
+| `es-AR` | Argentina |
+| `es-MX` | México |
+| `es-CO` | Colômbia |
+| `es-CL` | Chile |
+| `es-PE` | Peru |
+| `es-UY` | Uruguai |
+| `es-EC` | Equador |
+| `en` | Inglês |
+
+Datas e horários voltam em ISO 8601 no fuso de `?tz=` (qualquer fuso IANA; UTC por padrão).
+
+<Callout title="Idioma de reserva">
+Quando não há texto no locale pedido, a API tenta o idioma (`es-AR → es`), depois o inglês e por fim o nome oficial.
+Um `?locale=` fora da lista devolve [`400 INVALID_PARAMS`](/pt/errors/invalid-params); um `Accept-Language` não
+suportado cai em `pt-BR`.
+</Callout>
+
+## Cache e ETag
+
+Toda leitura `200` em cache traz `ETag` e `Cache-Control` (rotas de conta, o token do stream e o SSE não). Devolva o ETag em `If-None-Match`: se nada mudou, a resposta é um
+`304` sem corpo.
+
+| Recurso | TTL do cache |
+| --- | --- |
+| Países, competições, times, estádios, navegação | 24 h |
+| Elencos e tabelas | 1 h |
+| Agenda do dia | 5 min |
+| Evento ao vivo | 10 s |
+| Onde assistir | 60 s |
+| Prévia e resumo com IA | 1 h |
+| Semântica (clássicos, perfis, glossário) | 24 h (confronto do clássico: 1 h) |
+| Imagens (escudos, bandeiras, fotos) | 30 dias, imutáveis |
+
+Dados ao vivo, agenda do dia e onde assistir nunca ficam na borda. Mudanças importantes (placar, status, onde
+assistir) também limpam o cache na hora e chegam em [tempo real](/pt/realtime).
+
+```bash
+# 1ª chamada: guarde o ETag
+curl -i https://api.galaxiesports.com/v1/events/live -H "x-galaxie-key: $GALAXIE_KEY"
+# Revalidação: 304 sem corpo enquanto nada mudar
+curl -i https://api.galaxiesports.com/v1/events/live -H "x-galaxie-key: $GALAXIE_KEY" \
+  -H 'If-None-Match: "<etag>"'
+```
+
+## Escudos e imagens
+
+Toda imagem vem em `logo`, `image` ou `photo` como URL da nossa CDN. A URL é imutável: quando o arquivo muda, a URL
+muda, então dá para guardar em cache por 30 dias.
+
+- `logo_source` diz de onde vem o escudo: `provider` (a fonte de dados), `acervo` (os escudos em alta resolução da Galaxie) ou `commons` (um arquivo de licença livre, com crédito em `logo_credit`).
+- `logo_formats` traz o mesmo escudo em `svg`, `png` e `webp` quando `logo_source` é `acervo`. Formato que falta vem `null`, e o campo inteiro é `null` nos outros escudos.
+- As `colors` do time saem do escudo em uso: a cor principal, a secundária e um degradê de fundo.
+
+## Paginação por cursor
+
+Listas longas (`/v1/events`, `/v1/competitions`, `/v1/teams`, jogos de um time…) devolvem `{ data, next_cursor }`.
+Repita a mesma consulta com `?cursor=` até `next_cursor` vir `null`. `limit` vai de 1 a 200 (50 por padrão). Listas
+curtas (`/v1/sports`, `/v1/countries`) vêm inteiras em `{ data }`.
+
+<Callout title="O cursor é opaco">
+Não monte nem altere o cursor. Se mudar um filtro, recomece da primeira página.
+</Callout>
+
+## Erros
+
+Os erros seguem a RFC 9457 (`application/problem+json`), com um `code` estável para tratar no seu código e um `type`
+que aponta para a página do código. Respostas de erro nunca vão para cache. Veja a [lista completa](/pt/errors).
+
+## Versionamento
+
+- `/v1` é estável: mudanças que quebram vão para `/v2`, com 6 meses de convivência.
+- Campos novos podem aparecer a qualquer momento: ignore os que você não reconhece.
+- Dado que a fonte ainda não entregou volta como `null` ou lista vazia, nunca como erro (por exemplo, uma escalação com `available: false`).
