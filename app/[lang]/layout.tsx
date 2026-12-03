@@ -31,6 +31,9 @@ export default async function Layout({ params, children }: { params: Promise<{ l
   );
 }
 
+// Só os idiomas e páginas que existem: caminho desconhecido dá 404 sem montar o layout (e sem a árvore de navegação).
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return i18n.languages.map((lang) => ({ lang }));
 }
