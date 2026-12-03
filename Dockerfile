@@ -3,7 +3,8 @@ FROM node:24-alpine AS build
 WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY source.config.ts ./
+# o postinstall (fumadocs-mdx) escolhe o modo pelo next.config: sem ele cai no modo vite e quebra
+COPY source.config.ts next.config.mjs ./
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
