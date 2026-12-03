@@ -1,0 +1,26 @@
+---
+title: "QUOTA_EXCEEDED"
+description: "Cota diária esgotada"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Status HTTP:** `429`
+
+## O que significa
+
+A cota diária do plano passou de 110%. A partir de 80%, as respostas trazem `x-galaxie-quota-warning`.
+
+## Como resolver
+
+A cota volta na virada do dia (UTC); o `retry-after` diz quanto falta. Para mais volume, mude o plano.
+
+## Exemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/quota-exceeded",
+  "status": 429,
+  "code": "QUOTA_EXCEEDED"
+}
+```

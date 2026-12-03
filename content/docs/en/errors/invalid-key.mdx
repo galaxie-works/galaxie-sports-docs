@@ -1,0 +1,26 @@
+---
+title: "INVALID_KEY"
+description: "Invalid key"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**HTTP status:** `401`
+
+## What it means
+
+The `x-galaxie-key` header is missing, or the key is invalid, expired or revoked. On fan routes, the fan token (`Authorization: Bearer gft_…`) is missing or expired.
+
+## How to fix it
+
+Check that your backend sends the current key. After a rotation, the old key stops working when its grace period ends. For fan tokens, request a new one from your server.
+
+## Example
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/invalid-key",
+  "status": 401,
+  "code": "INVALID_KEY"
+}
+```

@@ -1,0 +1,30 @@
+---
+title: Errors
+description: "Every error code the API returns, with what it means and how to fix it."
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+Errors follow RFC 9457 (`application/problem+json`). Handle them by `code`, which is stable; the `type` field links to the page of each code below. Error responses are never cached.
+
+| Code | HTTP status | |
+| --- | --- | --- |
+| [`INVALID_PARAMS`](/errors/invalid-params) | 400 | Invalid parameters |
+| [`INVALID_KEY`](/errors/invalid-key) | 401 | Invalid key |
+| [`TENANT_PENDING_REVIEW`](/errors/tenant-pending-review) | 401 | Account pending review |
+| [`TENANT_REJECTED`](/errors/tenant-rejected) | 401 | Sign-up rejected |
+| [`TRIAL_EXPIRED`](/errors/trial-expired) | 401 | Trial expired |
+| [`SUBSCRIPTION_SUSPENDED`](/errors/subscription-suspended) | 402 | Subscription suspended |
+| [`TENANT_CANCELLED`](/errors/tenant-cancelled) | 401 | Account cancelled |
+| [`MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan) | 403 | Module not in plan |
+| [`MARKET_NOT_IN_PLAN`](/errors/market-not-in-plan) | 403 | Market not in plan |
+| [`ORIGIN_NOT_ALLOWED`](/errors/origin-not-allowed) | 403 | Origin not allowed |
+| [`PUBLISHABLE_KEY_NOT_ALLOWED`](/errors/publishable-key-not-allowed) | 403 | Not available for publishable keys |
+| [`NOT_FOUND`](/errors/not-found) | 404 | Not found |
+| [`FAN_AGE_RESTRICTED`](/errors/fan-age-restricted) | 403 | Fan age restricted |
+| [`CONFLICT`](/errors/conflict) | 409 | Conflict |
+| [`RATE_LIMITED`](/errors/rate-limited) | 429 | Rate limited |
+| [`QUOTA_EXCEEDED`](/errors/quota-exceeded) | 429 | Daily quota exceeded |
+| [`DEGRADED`](/errors/degraded) | 503 | Service degraded |
+| [`MAINTENANCE`](/errors/maintenance) | 503 | Maintenance |
+| [`INTERNAL_ERROR`](/errors/internal-error) | 500 | Internal error |

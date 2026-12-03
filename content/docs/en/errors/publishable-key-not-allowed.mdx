@@ -1,0 +1,26 @@
+---
+title: "PUBLISHABLE_KEY_NOT_ALLOWED"
+description: "Not available for publishable keys"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**HTTP status:** `403`
+
+## What it means
+
+Publishable keys only make read requests (GET) to `/v1`. Writes, account, SSE and the mirror need the secret key.
+
+## How to fix it
+
+Call this route from your backend with the secret key.
+
+## Example
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/publishable-key-not-allowed",
+  "status": 403,
+  "code": "PUBLISHABLE_KEY_NOT_ALLOWED"
+}
+```

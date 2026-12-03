@@ -1,0 +1,26 @@
+---
+title: "QUOTA_EXCEEDED"
+description: "Cuota diaria agotada"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Estado HTTP:** `429`
+
+## Qué significa
+
+La cuota diaria del plan superó el 110%. Desde el 80%, las respuestas traen `x-galaxie-quota-warning`.
+
+## Cómo resolverlo
+
+La cuota se renueva al cambiar el día (UTC); `retry-after` indica cuánto falta. Para más volumen, cambia de plan.
+
+## Ejemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/quota-exceeded",
+  "status": 429,
+  "code": "QUOTA_EXCEEDED"
+}
+```

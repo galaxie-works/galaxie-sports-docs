@@ -1,0 +1,26 @@
+---
+title: "ORIGIN_NOT_ALLOWED"
+description: "Origem não autorizada"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Status HTTP:** `403`
+
+## O que significa
+
+Uma chave publicável foi usada de uma origem fora das `allowed_origins`, ou a requisição veio sem `Origin` e sem `Referer`.
+
+## Como resolver
+
+Inclua a origem da página na chave pelo painel, ou chame a API do seu backend com a chave secreta.
+
+## Exemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/origin-not-allowed",
+  "status": 403,
+  "code": "ORIGIN_NOT_ALLOWED"
+}
+```

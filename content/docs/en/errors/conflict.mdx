@@ -1,0 +1,26 @@
+---
+title: "CONFLICT"
+description: "Conflict"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**HTTP status:** `409`
+
+## What it means
+
+The request conflicts with the current state, for example rotating a key that was already rotated, or voting twice in a poll.
+
+## How to fix it
+
+Read the current state and retry with the right resource (for keys, rotate the new one).
+
+## Example
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/conflict",
+  "status": 409,
+  "code": "CONFLICT"
+}
+```

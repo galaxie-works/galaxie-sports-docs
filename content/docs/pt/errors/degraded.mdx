@@ -1,0 +1,26 @@
+---
+title: "DEGRADED"
+description: "Serviço degradado"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Status HTTP:** `503`
+
+## O que significa
+
+Raro e passageiro: a fonte de dados ou o serviço de autenticação está fora e não há dado anterior válido, ou o servidor de tempo real (SSE, chat ao vivo) está no limite.
+
+## Como resolver
+
+Tente de novo com espera exponencial. O que você já tem em cache continua valendo.
+
+## Exemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/degraded",
+  "status": 503,
+  "code": "DEGRADED"
+}
+```

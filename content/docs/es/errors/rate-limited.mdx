@@ -1,0 +1,26 @@
+---
+title: "RATE_LIMITED"
+description: "Límite de solicitudes"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Estado HTTP:** `429`
+
+## Qué significa
+
+Se alcanzó el límite por ruta de la ventana de 60 segundos, o hay demasiadas conexiones SSE abiertas.
+
+## Cómo resolverlo
+
+Espera `retry-after` segundos. Respeta la caché con `ETag` y prefiere el tiempo real (SSE o webhooks) al polling corto.
+
+## Ejemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/rate-limited",
+  "status": 429,
+  "code": "RATE_LIMITED"
+}
+```

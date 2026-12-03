@@ -1,0 +1,26 @@
+---
+title: "DEGRADED"
+description: "Service degraded"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**HTTP status:** `503`
+
+## What it means
+
+Rare and temporary: the data source or the authentication service is unavailable with no valid previous data, or the real-time server (SSE, live chat) is at capacity.
+
+## How to fix it
+
+Retry with exponential backoff. Cached responses you already have remain valid.
+
+## Example
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/degraded",
+  "status": 503,
+  "code": "DEGRADED"
+}
+```

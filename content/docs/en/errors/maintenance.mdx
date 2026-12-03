@@ -1,0 +1,26 @@
+---
+title: "MAINTENANCE"
+description: "Maintenance"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**HTTP status:** `503`
+
+## What it means
+
+The platform is being updated (usually for a few seconds). This response comes from the maintenance service, not from the API.
+
+## How to fix it
+
+Wait `retry-after` seconds and try again.
+
+## Example
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/maintenance",
+  "status": 503,
+  "code": "MAINTENANCE"
+}
+```

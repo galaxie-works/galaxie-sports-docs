@@ -1,0 +1,30 @@
+---
+title: Erros
+description: "Todos os códigos de erro que a API devolve, o que significam e como resolver."
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+Os erros seguem a RFC 9457 (`application/problem+json`). Trate pelo `code`, que é estável; o campo `type` aponta para a página de cada código. Respostas de erro nunca vão para cache.
+
+| Código | Status HTTP | |
+| --- | --- | --- |
+| [`INVALID_PARAMS`](/pt/errors/invalid-params) | 400 | Parâmetros inválidos |
+| [`INVALID_KEY`](/pt/errors/invalid-key) | 401 | Chave inválida |
+| [`TENANT_PENDING_REVIEW`](/pt/errors/tenant-pending-review) | 401 | Conta em revisão |
+| [`TENANT_REJECTED`](/pt/errors/tenant-rejected) | 401 | Cadastro recusado |
+| [`TRIAL_EXPIRED`](/pt/errors/trial-expired) | 401 | Trial encerrado |
+| [`SUBSCRIPTION_SUSPENDED`](/pt/errors/subscription-suspended) | 402 | Assinatura suspensa |
+| [`TENANT_CANCELLED`](/pt/errors/tenant-cancelled) | 401 | Conta cancelada |
+| [`MODULE_NOT_IN_PLAN`](/pt/errors/module-not-in-plan) | 403 | Módulo fora do plano |
+| [`MARKET_NOT_IN_PLAN`](/pt/errors/market-not-in-plan) | 403 | Mercado fora do plano |
+| [`ORIGIN_NOT_ALLOWED`](/pt/errors/origin-not-allowed) | 403 | Origem não autorizada |
+| [`PUBLISHABLE_KEY_NOT_ALLOWED`](/pt/errors/publishable-key-not-allowed) | 403 | Indisponível para chave publicável |
+| [`NOT_FOUND`](/pt/errors/not-found) | 404 | Não encontrado |
+| [`FAN_AGE_RESTRICTED`](/pt/errors/fan-age-restricted) | 403 | Restrição de idade |
+| [`CONFLICT`](/pt/errors/conflict) | 409 | Conflito |
+| [`RATE_LIMITED`](/pt/errors/rate-limited) | 429 | Limite de requisições |
+| [`QUOTA_EXCEEDED`](/pt/errors/quota-exceeded) | 429 | Cota diária esgotada |
+| [`DEGRADED`](/pt/errors/degraded) | 503 | Serviço degradado |
+| [`MAINTENANCE`](/pt/errors/maintenance) | 503 | Manutenção |
+| [`INTERNAL_ERROR`](/pt/errors/internal-error) | 500 | Erro interno |

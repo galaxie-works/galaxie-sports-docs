@@ -1,0 +1,26 @@
+---
+title: "TENANT_CANCELLED"
+description: "Account cancelled"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**HTTP status:** `401`
+
+## What it means
+
+The account was cancelled. Data is kept for the retention period, but keys no longer authenticate.
+
+## How to fix it
+
+Contact Galaxie to reactivate the account within the retention period.
+
+## Example
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/tenant-cancelled",
+  "status": 401,
+  "code": "TENANT_CANCELLED"
+}
+```

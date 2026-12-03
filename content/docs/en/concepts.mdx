@@ -1,0 +1,98 @@
+---
+title: Concepts
+description: Identifiers, language and time zone, caching, images, pagination, errors and versioning.
+---
+
+## Canonical IDs
+
+Every entity (competition, season, team, person, event, venue) has its own Galaxie ID, a stable UUID. It
+does not change when the data source changes and it is the same across all locales. Use it as the key in
+your database.
+
+- Competitions accept either the UUID or the slug.
+- Derbies use the slug. Team semantic routes accept the UUID or the profile slug (`/v1/teams/palmeiras/semantic`).
+- `external_ids` (teams, competitions, people) carries the upstream source IDs, so you can match them against a database you already have.
+- Responses link to each other through IDs: the event's `participants[].id` opens the team, `venue.id` opens the venue, `competition.slug` opens the competition.
+
+## Locales and time zones
+
+Names, nicknames, stages and copy come back in the market's language. Pass `?locale=` (takes precedence)
+or the `Accept-Language` header; with neither, `pt-BR` applies. The response includes `Content-Language`.
+
+| Locale | Market |
+| --- | --- |
+| `pt-BR` | Brazil |
+| `es-AR` | Argentina |
+| `es-MX` | Mexico |
+| `es-CO` | Colombia |
+| `es-CL` | Chile |
+| `es-PE` | Peru |
+| `es-UY` | Uruguay |
+| `es-EC` | Ecuador |
+| `en` | English |
+
+Dates and times are returned in ISO 8601 in the `?tz=` time zone (any IANA zone; UTC by default).
+
+<Callout title="Language fallback">
+When there is no text in the requested locale, the API tries the language (`es-AR → es`), then English, and
+finally the official name. A `?locale=` outside the list returns [`400 INVALID_PARAMS`](/errors/invalid-params); an
+unsupported `Accept-Language` falls back to `pt-BR`.
+</Callout>
+
+## Caching and ETag
+
+Every cached `200` read includes `ETag` and `Cache-Control` (account routes, the stream token and SSE do not). Send the ETag back in `If-None-Match`: if nothing
+changed, the response is a `304` with no body.
+
+| Resource | Cache TTL |
+| --- | --- |
+| Countries, competitions, teams, venues, navigation | 24 h |
+| Squads and standings | 1 h |
+| Today's schedule | 5 min |
+| Live event | 10 s |
+| Where to watch | 60 s |
+| AI preview and recap | 1 h |
+| Semantic (derbies, profiles, glossary) | 24 h (derby head-to-head: 1 h) |
+| Images (logos, flags, photos) | 30 days, immutable |
+
+Live data, today's schedule and where to watch are never kept at the edge. Important changes (score, status,
+where to watch) also purge the cache immediately and are delivered in
+[real time](/realtime).
+
+```bash
+# 1st call: store the ETag
+curl -i https://api.galaxiesports.com/v1/events/live -H "x-galaxie-key: $GALAXIE_KEY"
+# Revalidation: 304 with no body while nothing has changed
+curl -i https://api.galaxiesports.com/v1/events/live -H "x-galaxie-key: $GALAXIE_KEY" \
+  -H 'If-None-Match: "<etag>"'
+```
+
+## Logos and images
+
+Every image comes in `logo`, `image` or `photo` as a URL on our CDN. The URL is immutable: when the file
+changes, the URL changes, so you can cache it for 30 days.
+
+- `logo_source` tells where the logo comes from: `provider` (the data source), `acervo` (Galaxie's high-resolution crests) or `commons` (a freely licensed file, credited in `logo_credit`).
+- `logo_formats` has the same crest as `svg`, `png` and `webp` when `logo_source` is `acervo`. A missing format is `null`, and the whole field is `null` for other logos.
+- The team's `colors` come from the crest in use: the main color, the secondary one and a background gradient.
+
+## Cursor pagination
+
+Long lists (`/v1/events`, `/v1/competitions`, `/v1/teams`, team matches…) return
+`{ data, next_cursor }`. Repeat the same query with `?cursor=` until `next_cursor` is `null`. `limit` ranges
+from 1 to 200 (default 50). Short lists (`/v1/sports`, `/v1/countries`) come back whole in `{ data }`.
+
+<Callout title="The cursor is opaque">
+Do not build or modify the cursor. If you change a filter, start again from the first page.
+</Callout>
+
+## Errors
+
+Errors follow RFC 9457 (`application/problem+json`), with a stable `code` to handle in your code and a
+`type` that links to the code's page. Error responses are never cached. See the [full list](/errors).
+
+## Versioning
+
+- `/v1` is stable: breaking changes go to `/v2`, with 6 months of overlap.
+- New fields may appear at any time: ignore the ones you do not recognize.
+- Data the source has not delivered yet comes back as `null` or an empty list, never as an error (for example, a lineup with `available: false`).

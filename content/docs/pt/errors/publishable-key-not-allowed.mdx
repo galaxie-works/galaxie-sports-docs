@@ -1,0 +1,26 @@
+---
+title: "PUBLISHABLE_KEY_NOT_ALLOWED"
+description: "Indisponível para chave publicável"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Status HTTP:** `403`
+
+## O que significa
+
+A chave publicável só faz leituras (GET) em `/v1`. Escrita, conta, SSE e o espelho exigem a chave secreta.
+
+## Como resolver
+
+Chame esta rota do seu backend com a chave secreta.
+
+## Exemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/publishable-key-not-allowed",
+  "status": 403,
+  "code": "PUBLISHABLE_KEY_NOT_ALLOWED"
+}
+```

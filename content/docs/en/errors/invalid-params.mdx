@@ -1,0 +1,26 @@
+---
+title: "INVALID_PARAMS"
+description: "Invalid parameters"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**HTTP status:** `400`
+
+## What it means
+
+A query parameter, path parameter or body field is missing or has an invalid value. The `errors` array lists each problem as `{ path, message }`.
+
+## How to fix it
+
+Fix the fields listed in `errors` and send the request again. A locale outside the supported list also returns this code.
+
+## Example
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/invalid-params",
+  "status": 400,
+  "code": "INVALID_PARAMS"
+}
+```

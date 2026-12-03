@@ -1,0 +1,85 @@
+---
+title: Authentication
+description: Secret keys for your backend, publishable keys for the browser, rotation and rate limits.
+---
+
+Every request carries a key. The key determines your plan, modules, markets and rate limit.
+
+## Secret key
+
+Send `x-galaxie-key: <your key>` on every `/v1` and `/mirror` route. Only `/openapi.json` and the `/docs`
+reference are public. With no key, or an invalid one, the response is
+[`401 INVALID_KEY`](/errors/invalid-key).
+
+| Item | How it works |
+| --- | --- |
+| Format | `gs_live_…` (production) or `gs_test_…` (testing: same data, 60 req/min per route and separate usage), with a 12-character public prefix and a checksum at the end |
+| Visibility | The full key is shown only once, when it is created or rotated. Galaxie stores only its hash |
+| Scopes | A key can be restricted to some of the contract's modules |
+| Revocation | Revocations, suspensions and plan changes take effect on the API within 60 seconds; responses already cached at the edge can last up to 15 minutes |
+
+<Callout type="warn" title="Keep the secret key on the server">
+Never put the secret key in apps, web pages or repositories. Call the API from your backend, and use a
+publishable key for widgets that run in the browser.
+</Callout>
+
+## Publishable key
+
+Widgets and pages that call the API straight from the browser use a **publishable key**, sent in
+`x-galaxie-publishable-key`. It starts with `gs_pk_live_` (or `gs_pk_test_`, which only works from `localhost`) and is safe to ship in front-end code because:
+
+- it only works from the origins you list in `allowed_origins` when you create it; a request from any other
+  origin, or with neither `Origin` nor `Referer`, gets [`403 ORIGIN_NOT_ALLOWED`](/errors/origin-not-allowed);
+- it only reads (`GET`) the `/v1` API. Writes, account routes, `/v1/stream` and the mirror return
+  [`403 PUBLISHABLE_KEY_NOT_ALLOWED`](/errors/publishable-key-not-allowed).
+
+## Check your contract
+
+`GET /v1/account` requires no module. It returns your plan, licensed modules, markets (countries), sports,
+per-minute limit and details of the key in use. `key.effectiveModules` is what that key actually unlocks
+(contract modules ∩ key scopes).
+
+Also self-service: `GET /v1/account/keys` lists your keys (metadata only, never the secret) and
+`GET /v1/account/usage` returns requests per day and route, for up to 92 days.
+
+## Zero-downtime rotation
+
+`POST /v1/account/keys/rotate` creates a new key (same label, scopes, environment and expiry) and keeps the
+current one valid for `graceSeconds`: 86400 (24 h) by default, `0` revokes it immediately, 7 days at most.
+Roll the new key out to your servers within that window.
+
+Each key can be rotated only once. Rotating the old key again while it is in its grace period returns
+[`409 CONFLICT`](/errors/conflict): rotate the new one instead. Rotation also returns `409` when the environment
+already has 5 valid keys; revoke one first.
+
+```bash
+curl -X POST https://api.galaxiesports.com/v1/account/keys/rotate \
+  -H "x-galaxie-key: $GALAXIE_KEY" \
+  -H "content-type: application/json" \
+  -d '{"graceSeconds": 86400}'
+```
+
+`key.key` in the response is the full new key. It appears only in this response: store it now.
+
+## Rate limits
+
+Secret-key limits apply per contract and per route, over a 60-second window. Publishable keys are limited per key and
+per visitor IP instead. Every authenticated response includes:
+
+| Header | Meaning |
+| --- | --- |
+| `x-ratelimit-limit` | Requests allowed in the window (per route) |
+| `x-ratelimit-remaining` | Requests left in the current window |
+| `x-ratelimit-reset` | Seconds until the window resets |
+| `retry-after` | Only on [`429 RATE_LIMITED`](/errors/rate-limited): how long to wait before retrying |
+
+Your plan also has a daily quota, reported in `x-galaxie-quota-limit` and `x-galaxie-quota-remaining`:
+
+| Key | Daily quota |
+| --- | --- |
+| Secret (`gs_live_`) | Warning (`x-galaxie-quota-warning`) from 80%; [`429 QUOTA_EXCEEDED`](/errors/quota-exceeded) above 110% until the turn of the day (UTC) |
+| Publishable (`gs_pk_live_`) | Traffic above 110% is billed as overage, so widgets keep working; `429` only above 3× the quota |
+| Test (`gs_test_`) | Not counted in the quota |
+
+- Honor caching (`ETag` and `Cache-Control`): a `304` is faster, and your CDN can serve it without calling the API.
+- For live scores, prefer [real time](/realtime) over short polling.

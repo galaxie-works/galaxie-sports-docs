@@ -1,0 +1,58 @@
+---
+title: Modules and plans
+description: Your contract defines modules (groups of routes), markets (countries) and sports.
+---
+
+The same key reaches everything your plan includes. Plans and their prices are listed in the dashboard under
+**Plans and modules**; this page explains what each module unlocks.
+
+## Data modules
+
+| Module | Identifier | What it unlocks |
+| --- | --- | --- |
+| Core Data | `core_data` | Catalog, schedule, events, teams, people, venues, competition context, real-time score, status and incidents, and the compatible mirror |
+| Where to watch | `where_to_watch` | Confirmed broadcast options per event and country, plus the `where_to_watch.changed` topic |
+| Semantic | `semantic` | Team identity (nicknames, fan base, chants), derbies with head-to-head records, rivals, glossary and microcopy per market |
+| Live Intelligence | `live_intelligence` | Pre-match preview and post-match recap generated from the facts (with sources), plus the `event.context_published` topic |
+| Odds | `odds` | Pre-match odds per event, as a consensus across bookmakers (`/v1/events/{id}/odds`) |
+| Multi-sport | `multisport` | Olympics and Pan American Games: editions, medal table, schedule, events, delegations and history |
+
+Beyond modules, each contract can restrict **markets** (countries, for per-country routes such as where to
+watch) and **sports**. The per-minute limit and daily quota also vary by plan.
+
+Account routes (`/v1/account/*`) require no module: every contract can check its own plan, keys and usage.
+
+## Engagement modules
+
+Fan modules are contracted separately, one by one, and are not part of any plan by default. Each one has a
+tier (for example, peak concurrent people in the chat) and the month's usage shows in the dashboard. Without
+the module, its routes answer [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan) like the others.
+
+| Module | Identifier | What it unlocks |
+| --- | --- | --- |
+| Live chat | `live_chat` | Match Room: the live conversation of the game, with moderation |
+| Communities | `communities` | Community App with Feed, Community Chat and members, always behind your login |
+| Gamification | `gamification` | Predictions, Achievements, Cards, per-country Ranking, your Campaigns and Prizes |
+| Shopping | `shopping` | Products of the entities on the page (teams, competition, athlete) from the country's stores |
+| Cosmos AI | `cosmos_ai` | Assisted moderation and a dashboard assistant, billed in credits |
+| Age verification | `age_verification` | Fan age assurance run by Galaxie (face, with an ID document when in doubt), billed per check |
+
+## Outside your contract
+
+| Situation | Response |
+| --- | --- |
+| Route from a module you have not licensed | [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan) |
+| Sport outside your contract (schedule, mirror, stream) | [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan) |
+| Country outside your markets (for example where to watch) | [`403 MARKET_NOT_IN_PLAN`](/errors/market-not-in-plan) |
+| Real-time topic from a module you have not licensed | Left out of the default list; `403 MODULE_NOT_IN_PLAN` if you ask for it in `?topics=` |
+
+<Callout title="No information is still a response">
+With the module licensed and no reliable option for the match, where to watch returns `200` with
+`status: "unknown"`, `options: []` and a localized `message`. The event still exists.
+</Callout>
+
+## Check what your key unlocks
+
+`GET /v1/account` returns `tenant.modules`, `tenant.markets`, `tenant.sports` and `key.effectiveModules`
+(what the key in use actually unlocks). A key scoped more narrowly than the contract gets a `403` on routes
+from the modules left out.

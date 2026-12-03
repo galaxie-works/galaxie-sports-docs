@@ -1,0 +1,26 @@
+---
+title: "QUOTA_EXCEEDED"
+description: "Daily quota exceeded"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**HTTP status:** `429`
+
+## What it means
+
+Your plan daily quota went over 110%. From 80%, responses carry `x-galaxie-quota-warning`.
+
+## How to fix it
+
+The quota resets at the turn of the day (UTC); `retry-after` tells how long. For more volume, change the plan.
+
+## Example
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/quota-exceeded",
+  "status": 429,
+  "code": "QUOTA_EXCEEDED"
+}
+```

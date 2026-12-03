@@ -1,0 +1,95 @@
+---
+title: Quickstart
+description: From your key to your first response.
+---
+
+## Base URL and spec
+
+Every route lives under `https://api.galaxiesports.com`.
+
+| Resource | Where |
+| --- | --- |
+| Canonical API | `/v1/…` |
+| Compatible mirror (upstream provider format) | `/mirror/…` |
+| OpenAPI 3.1 spec | `/openapi.json` |
+| Interactive reference | `/docs` |
+
+<Steps>
+<Step>
+
+### Get a key
+
+Your secret keys (`gs_live_…` and `gs_test_…`) are shown once, when your account is created: store them in
+your secrets vault. To issue a new one later, rotate it with `POST /v1/account/keys/rotate` (see
+[Authentication](/authentication)). Use a `gs_test_…` key while you build; it returns the same data with separate usage.
+
+</Step>
+<Step>
+
+### Make your first call
+
+Send the key in the `x-galaxie-key` header, from your backend. A team card returns, in a single call, its
+position in each competition, recent form, last matches and next match:
+
+<Tabs items={['curl', 'Node', 'Python']}>
+<Tab value="curl">
+
+```bash
+curl https://api.galaxiesports.com/v1/teams/{team_id}/overview \
+  -H "x-galaxie-key: $GALAXIE_KEY"
+```
+
+</Tab>
+<Tab value="Node">
+
+```ts
+const res = await fetch('https://api.galaxiesports.com/v1/teams/{team_id}/overview', {
+  headers: { 'x-galaxie-key': process.env.GALAXIE_KEY! },
+});
+const team = await res.json();
+```
+
+</Tab>
+<Tab value="Python">
+
+```python
+import os, requests
+
+team = requests.get(
+    "https://api.galaxiesports.com/v1/teams/{team_id}/overview",
+    headers={"x-galaxie-key": os.environ["GALAXIE_KEY"]},
+).json()
+```
+
+</Tab>
+</Tabs>
+
+</Step>
+<Step>
+
+### Follow the IDs
+
+Every entity has a canonical ID (UUID) that links responses together: the `event_id` in recent form opens
+the event, `venue.id` opens the stadium, `competition.slug` opens the competition. To list the team's
+matches from a given date:
+
+```bash
+curl "https://api.galaxiesports.com/v1/teams/{team_id}/events?from=2026-11-01" \
+  -H "x-galaxie-key: $GALAXIE_KEY"
+```
+
+And to open one of those matches, with score, stage, derby and what is at stake:
+
+```bash
+curl https://api.galaxiesports.com/v1/events/{event_id} \
+  -H "x-galaxie-key: $GALAXIE_KEY"
+```
+
+</Step>
+</Steps>
+
+## Next steps
+
+- [Concepts](/concepts): locales and time zones, ETag caching, cursor pagination and the error format.
+- [Modules and plans](/modules-and-plans): what your contract unlocks.
+- [Real time](/realtime): score and status without polling, over SSE or webhooks.

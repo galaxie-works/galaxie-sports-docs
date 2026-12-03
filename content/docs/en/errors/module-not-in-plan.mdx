@@ -1,0 +1,26 @@
+---
+title: "MODULE_NOT_IN_PLAN"
+description: "Module not in plan"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**HTTP status:** `403`
+
+## What it means
+
+The route, sport or real-time topic belongs to a module your contract does not include, or your key is scoped to fewer modules than the contract.
+
+## How to fix it
+
+Check `GET /v1/account` (`key.effectiveModules`). When present, `upgrade_url` opens Plans and modules in the dashboard.
+
+## Example
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/module-not-in-plan",
+  "status": 403,
+  "code": "MODULE_NOT_IN_PLAN"
+}
+```
