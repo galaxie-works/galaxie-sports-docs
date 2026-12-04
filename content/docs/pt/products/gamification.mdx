@@ -1,0 +1,116 @@
+---
+title: Gamificação
+description: Palpites, Pontos, Níveis, Conquistas, Cartas, Ranking, Campanhas e Prêmios, sempre grátis e nunca por sorte.
+---
+
+A gamificação recompensa o que o torcedor já faz: acompanhar jogos, dar palpites, votar, responder quizzes.
+Módulo: `gamification`.
+
+<Callout title="Grátis, conquistado, nunca por sorte">
+Nada no programa é vendido ou sorteado. Dar palpite é sempre grátis, nenhuma Conquista ou Carta vem de uma
+compra, não há troca, e os Prêmios vão para os torcedores mais bem colocados, nunca para um sorteio.
+</Callout>
+
+## O programa
+
+Cada cliente tem um programa por país. Pontos, Níveis e o Ranking são contados por cliente e país
+(`program_country`), e o país do torcedor vem do [token do torcedor](/pt/products/fans).
+
+| Peça | O que é |
+| --- | --- |
+| Palpites | Placar exato, vencedor e quantidade (por exemplo, total de gols) de cada partida, até o prazo |
+| Pontos | Ganhos com palpites, Conquistas, presença em jogos ao vivo, enquetes e quizzes. Só sobem e definem o Nível e o Ranking |
+| Níveis | De 1 a 10. Níveis mais altos liberam cosméticos e mais espaços na vitrine (3 no Nível 1, até 9 no Nível 10) |
+| Conquistas | Metas como acompanhar os jogos do seu time, com Degraus de Bronze a Lendário e uma raridade (comum, especial, rara, histórica, lendária) |
+| Cartas | Uma Carta garantida por Degrau de Conquista. Completar uma Coleção libera um cosmético uma vez |
+| Cosméticos | Molduras, fundos e títulos para o Perfil, todos conquistados |
+| Ranking | Mensal e anual, por país, pelos Pontos finais. Desempate: mais acertos Perfeitos, depois quem chegou ao total primeiro |
+| Campanhas e Prêmios | As suas campanhas com Prêmios para o Ranking, um Nível ou um Degrau de Conquista |
+
+## Regras de idade
+
+| Faixa | Gamificação |
+| --- | --- |
+| `under13` | Sem acesso |
+| 13 a 17 | Palpites, Pontos, Conquistas, Cartas e o Ranking, onde a política do país permite |
+| 18 ou mais | Tudo, incluindo Prêmios |
+
+O Perfil pontua, e o titular da conta recebe o Prêmio. Um Prêmio de um Perfil cujo titular não está
+confirmado como adulto (`holderAdult` diferente de `yes`) espera por você antes da entrega.
+
+## Presença
+
+O torcedor que mantém um jogo ao vivo na tela manda `POST /v1/fans/me/presence` a cada 30 segundos, com a aba
+visível. De vez em quando o app pede um toque. Um jogo conta como assistido com presença em dois terços da
+partida, e a presença conta a partir do primeiro sinal: abrir depois de um gol não ganha aquele gol.
+
+## Como ligar
+
+<Steps>
+<Step>
+
+### Contrate o módulo e os países do programa
+
+Com `gamification` no contrato, abra **Engagement › Gamification** no painel e configure um programa para cada
+país onde você tem torcedores.
+
+</Step>
+<Step>
+
+### Escolha as Conquistas
+
+As Conquistas vêm do Catálogo Galaxie. Desligue as que não combinam com o seu público: elas saem do catálogo e
+da estante do torcedor.
+
+</Step>
+<Step>
+
+### Crie Campanhas
+
+Uma Campanha tem datas (no fuso do país do programa), uma base (Ranking mensal, Ranking anual ou Conquistas),
+Prêmios (físico, cupom, ingresso, experiência ou selo) e regulamento oficial em `pt`, `es` e `en`.
+
+</Step>
+<Step>
+
+### Embuta os widgets
+
+Coloque a estante, o álbum e as campanhas no seu site com o Builder.
+
+</Step>
+</Steps>
+
+## Widgets
+
+| Widget | O que mostra | Opções |
+| --- | --- | --- |
+| `fan_achievements` | A estante: Conquistas ganhas e bloqueadas, cada Degrau, o progresso até o próximo, a raridade e o Ranking | `view`, `sport`, `showLocked`, `rankingPeriod`, `rankingSize` |
+| `fan_cards` | O álbum: Cartas que tem e que faltam, por família de Conquista, com como ganhar cada uma | `sport`, `show` |
+| `fan_campaigns` | Campanhas com Prêmios, regulamento e os Prêmios que o torcedor ganhou, com o código quando houver | `view`, `showClosed` |
+
+Os três precisam do login do torcedor.
+
+## Rotas do torcedor
+
+| Rota | Notas |
+| --- | --- |
+| `GET /v1/predictions/open`, `PUT /v1/predictions/{eventId}` | Os palpites abertos da partida, e salvá-los até o prazo |
+| `GET /v1/rankings/{period}`, `/me` | Ranking de um mês (`YYYY-MM`) ou ano, e a posição do torcedor |
+| `GET /v1/achievements`, `GET /v1/fans/me/achievements` | O catálogo do programa e o progresso do torcedor |
+| `GET /v1/achievements/{achievementId}/earners` | Quem conquistou (só adultos que deixaram visível) |
+| `GET /v1/fans/me/cards`, `/collections`, `/cosmetics` | Cartas, Coleções e o armário de cosméticos |
+| `PUT /v1/fans/me/profile/cosmetics`, `/showcase` | Equipar cosméticos e arrumar a vitrine |
+| `GET /v1/fans/profiles/{profileId}` | O Perfil público de outro torcedor (Perfis de menores ficam ocultos) |
+| `GET /v1/campaigns`, `/campaigns/{campaignId}/regulation` | Campanhas e o regulamento |
+| `GET /v1/fans/me/prizes` | Os Prêmios da conta |
+| `GET /v1/fans/me/wallet`, `/wallet/ledger` | Pontos e o extrato |
+
+## Rotas do servidor
+
+Para os seus próprios apps, sem os widgets, chame com a chave secreta:
+
+- `GET /v1/fans/{externalAccountId}/profiles/{externalProfileId}/game`: Pontos, Nível, Conquistas e Cartas de um
+  Perfil, pelos seus próprios IDs.
+- `GET /v1/game/rankings/{period}`: o mesmo Ranking que o torcedor vê, para um país do programa.
+
+Os detalhes de requisição e resposta, com exemplos, estão na [referência da API](https://api.galaxiesports.com/docs).

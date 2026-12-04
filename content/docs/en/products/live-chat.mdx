@@ -1,0 +1,145 @@
+---
+title: Live chat
+description: The Match Room, a live conversation for each game with the match inside the chat, reactions, polls and moderation.
+---
+
+The **Match Room** is the live chat of a game. There is one room per match on your account, with both sets of
+fans together. Goals, cards, VAR and the final whistle enter the conversation as match messages, and fans
+react in real time. Module: `live_chat`.
+
+| Who | What they can do |
+| --- | --- |
+| Visitors without sign-in | Read the room, reactions and polls |
+| Fans aged 13 to 17 | Read, react and vote |
+| Fans aged 18 and over | Everything above, plus writing |
+
+Writing and reacting require the [fan token](/products/fans). Before their first message, the fan accepts
+the chat guidelines (`GET /v1/chat/guidelines`, then `POST /v1/chat/guidelines/accept`).
+
+## Turn it on
+
+<Steps>
+<Step>
+
+### Add the module
+
+`live_chat` is contracted separately, with a tier for the peak of people in a room at once. Without it, the
+chat routes answer [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan).
+
+</Step>
+<Step>
+
+### Set your room defaults
+
+In the dashboard, **Engagement › Live chat**, or with `PUT /v1/chat/config` from your server. Anything you do
+not set uses the values in the table below.
+
+</Step>
+<Step>
+
+### Embed the widget
+
+Create a **Live chat** widget in the Builder and paste the snippet on the match page. The room opens and
+closes on its own, following your window.
+
+</Step>
+</Steps>
+
+## Room life cycle
+
+| State | Meaning |
+| --- | --- |
+| `scheduled` | Created on the first access, not open yet |
+| `open` | Fans can write |
+| `frozen` | Read-only until reopened by you or by a moderator (reactions still count) |
+| `read_only_peak` | Your peak tier was exceeded: people arriving now can read, not write |
+| `closed` | The window after the final whistle ended |
+
+## Settings
+
+| Setting | Default | Range |
+| --- | --- | --- |
+| Opens before kickoff (`openBeforeMinutes`) | 60 min | 0 to 1440 min |
+| Closes after the final whistle (`closeAfterMinutes`) | 30 min | 0 to 1440 min |
+| Slow mode (`slowModeSeconds`) | 3 s between messages per fan | 0 to 600 s |
+| Strictness | `standard` | `standard` or `strict` moderation rules |
+| Match messages (`eventKinds`) | All | `kickoff`, `goal`, `red_card`, `var`, `half_time`, `full_time`; an empty list turns them off |
+| Anti-flood (`floodMaxPerMinute`, `floodBlockSeconds`) | 10 messages per 60 s, then 180 s blocked | 3 to 60 messages, 30 to 1800 s |
+| Automatic polls (`autoPolls`) | On | "Who scores first?" before the match and the player of the match at the end |
+
+Messages are up to 280 characters, and a fan joining the room sees the latest 50. `null` in any field goes
+back to the default. To change a single room (freeze it, reopen it, or set
+its own slow mode and strictness), call `PATCH /v1/chat/rooms/{fixtureId}`.
+
+## The widget
+
+The `live_chat` widget needs only the match (`eventId`). Options:
+
+| Option | What it does |
+| --- | --- |
+| `height` | Height of the chat on the page |
+| `showGame` | Show match messages (goals, cards, VAR) inside the chat |
+| `showReactions` | Show the reaction bar |
+| `showPolls` | Show the room polls |
+| `inputPosition` | Where the message field sits |
+| `readOnly` | Read-only room on this page, for example on a TV |
+| `showSponsor` | Show the room sponsorship |
+
+```html
+<script src="https://platform.galaxiesports.com/embed.js" async></script>
+<galaxie-widget widget="<widget id>" key="gs_pk_live_…" event-id="<match id>"></galaxie-widget>
+```
+
+## Messages, reactions and polls
+
+- **Messages** go through the moderation rules before entering the room. A frozen, closed or not yet open room
+  answers `409`. Slow mode and anti-flood answer `429` with `Retry-After`.
+- **Reactions** are six fixed ones: `fire`, `clap`, `shock`, `laugh`, `angry` and `ball`. They add to a
+  counter (up to 5 per second per fan) and go out aggregated once per second.
+- **Polls** in the room can be automatic or yours. Fans vote with `POST /v1/polls/{pollId}/votes`.
+
+## Reading the room
+
+| Who reads | Route | Why |
+| --- | --- | --- |
+| Signed-out readers and TVs | `GET /v1/chat/rooms/{fixtureId}/feed` | Public response cached for 2 s, the same for everyone. Scales with no limit on readers |
+| Fans who write, and moderators | `GET /v1/chat/rooms/{fixtureId}/stream` (SSE) | Batches of messages, reactions and polls in real time |
+| First load | `GET /v1/chat/rooms/{fixtureId}` | State of the room and the latest messages |
+
+The stream never sends one message at a time: it sends one `chat.batch` per batch. When the room is very
+busy, the batch carries `crowd: true` and a selection of up to about 15 messages from a variety of authors;
+your screen should say it shows a selection. Reconnect with `Last-Event-ID` to receive the batches you
+missed; if they cannot be stitched together, you get `chat.reset` and reload the room. In the browser, open
+the stream with an SSE client over `fetch` and the publishable key in the header: the key never goes in the
+URL.
+
+## Sponsorship
+
+A sponsor can take the room: a banner, a pinned message and the brand color. Set it in **Engagement ›
+Sponsors**, for one room, a competition or all your rooms (the most specific wins). The sponsorship respects
+the fan's age and country: alcoholic drinks only for people 18 and over, and advertising to minors only where
+the country allows it. Without sign-in, the strictest rule applies. Read it with
+`GET /v1/chat/rooms/{fixtureId}/sponsor`, or `/sponsor/me` with the fan token.
+
+## Moderation
+
+Every message goes through automatic rules before it appears, with stricter rules for `strict` rooms.
+Moderators act in **Engagement › Live chat** (a room moderator sees only their room) and in
+**Engagement › Moderation queue**, where reports and held messages wait for review. [Cosmos AI](/products/cosmos-ai)
+can help triage. Fans can report a message or a Profile (`POST /v1/moderation/reports`) and block other fans.
+
+## Routes
+
+| Route | Key |
+| --- | --- |
+| `GET /v1/chat/rooms/{fixtureId}` | Secret or publishable |
+| `PATCH /v1/chat/rooms/{fixtureId}` | Secret |
+| `GET /v1/chat/rooms/{fixtureId}/feed` | Secret or publishable |
+| `GET /v1/chat/rooms/{fixtureId}/stream` | Secret or publishable |
+| `POST /v1/chat/rooms/{fixtureId}/messages` | Fan token, 18+ |
+| `POST /v1/chat/rooms/{fixtureId}/reactions` | Fan token |
+| `GET /v1/chat/rooms/{fixtureId}/sponsor`, `/sponsor/me` | Publishable, or fan token |
+| `GET /v1/chat/guidelines`, `POST /v1/chat/guidelines/accept` | Fan token |
+| `GET /v1/chat/config`, `PUT /v1/chat/config` | Secret |
+
+Request and response details, with examples, are in the [API reference](https://api.galaxiesports.com/docs).

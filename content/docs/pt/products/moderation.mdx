@@ -1,0 +1,81 @@
+---
+title: Moderação
+description: Como o conteúdo dos torcedores fica seguro no Chat ao vivo e nas Comunidades, com denúncias, sanções, recursos e o relatório mensal de transparência.
+---
+
+A moderação é comum a todos os produtos do torcedor: as mesmas regras, fila e sanções valem para a
+[Match Room](/pt/products/live-chat) e para as [Comunidades](/pt/products/communities). Ela vem junto com esses
+módulos; a [Cosmos AI](/pt/products/cosmos-ai) pode ajudar, mas não é obrigatória.
+
+## Como o conteúdo é conferido
+
+1. **Regras primeiro.** Todo texto de torcedor (mensagem, post, comentário, opção de enquete, apelido, nome de
+   Comunidade) passa por regras sempre ligadas e sem custo. Links fora da lista permitida, dados pessoais e
+   menções a apostas não são publicados, e o autor recebe um aviso curto com o motivo, sem punição. Abuso
+   (ódio, ameaça, assédio, conteúdo sexual) some para todos os outros, enquanto o autor ainda o vê. A Galaxie
+   mantém as listas base por idioma e país; você pode acrescentar termos e domínios permitidos.
+2. **Denúncias.** O torcedor denuncia uma mensagem, comentário, post, Perfil, nome de Comunidade ou
+   comportamento. O mesmo torcedor denunciando de novo não conta duas vezes, e denúncias de torcedores
+   diferentes escondem o conteúdo até alguém revisar.
+3. **A fila.** O conteúdo sinalizado e denunciado espera em **Engagement › Moderation queue**, onde os seus
+   moderadores decidem. Com a Cosmos ligada, ela pode fazer a triagem e agir dentro da autonomia que você
+   permitir.
+4. **Voluntários.** Nas Comunidades, torcedores que você nomeia moderadores voluntários podem esconder posts e
+   comentários e silenciar um membro por até 60 minutos. Qualquer coisa mais longa vai para a fila.
+
+## Sanções
+
+| Sanção | Efeito |
+| --- | --- |
+| Advertência | Um aviso ao torcedor, registrado no Perfil |
+| Silenciar | Não pode escrever por um período |
+| Suspensão | Não pode participar por um período |
+| Remoção | Retirado de uma Comunidade |
+| Banimento | Não pode mais participar |
+
+Suspender e banir sempre exigem uma pessoa; a Cosmos só sinaliza. O torcedor vê as próprias sanções e
+recursos com `GET /v1/fans/me/sanctions`.
+
+## Recursos
+
+Cada sanção permite um recurso (`POST /v1/fans/me/sanctions/{sanctionId}/appeals`), julgado por alguém
+diferente de quem aplicou. Quando a decisão veio da Cosmos, cabe um segundo recurso, que vai para uma pessoa,
+ou para a Galaxie quando você não tem quem julgue.
+
+## Bloqueio
+
+O torcedor pode bloquear outro Perfil (`PUT /v1/fans/me/blocks/{profileId}`). O bloqueio vale nos dois
+sentidos: nenhum vê o outro. Em apps de loja (`surface: "store_app"` no [token do torcedor](/pt/products/fans)),
+o bloqueio é obrigatório, como exigem as regras da Apple e do Google.
+
+## Painel
+
+| Aba | O que mostra |
+| --- | --- |
+| Fila | Conteúdo sinalizado e denunciado esperando decisão, com filtro por módulo |
+| Histórico | Decisões passadas, para quem audita a moderação |
+| Transparência | O relatório mensal |
+| Saúde | Como as suas salas e Comunidades estão ao longo do tempo |
+
+O moderador de uma sala só vê a própria sala. Os seus cargos decidem quem modera, quem audita e quem lê o
+relatório.
+
+## Relatório de transparência
+
+Todo mês, o painel reúne os números da sua moderação: casos por origem e módulo, motivos, decisões e quanto
+tempo levaram, sanções, denúncias e recursos. Ele só tem números: nenhum texto, Perfil ou endereço IP sai
+dele. Os últimos 12 meses ficam disponíveis, no fuso horário do seu painel.
+
+## Rotas
+
+| Rota | Quem |
+| --- | --- |
+| `POST /v1/moderation/reports` | Token do torcedor. Mais de 20 denúncias por hora: `429` |
+| `GET /v1/fans/me/sanctions` | Token do torcedor |
+| `POST /v1/fans/me/sanctions/{sanctionId}/appeals` | Token do torcedor |
+| `GET /v1/fans/me/blocks`, `PUT` e `DELETE /v1/fans/me/blocks/{profileId}` | Token do torcedor |
+| `GET /v1/communities/{communityId}/moderation/me` | Token do torcedor: o que um voluntário pode moderar ali |
+| `POST /v1/posts/{postId}/hide`, `POST /v1/comments/{commentId}/hide` | Token do torcedor, moderador voluntário |
+| `POST /v1/communities/{communityId}/members/{profileId}/mute` | Token do torcedor, moderador voluntário |
+
+Os detalhes de requisição e resposta, com exemplos, estão na [referência da API](https://api.galaxiesports.com/docs).

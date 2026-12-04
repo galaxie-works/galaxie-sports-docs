@@ -1,0 +1,169 @@
+---
+title: Widgets and Builder
+description: Ready-made components for scores, tables, where to watch and fan products, set up in the Builder and embedded with one line of HTML or as React components.
+---
+
+Widgets are ready-made components that draw Galaxie data on your pages: scores, tables, lineups, where to
+watch, and the fan products. You set each one up in the **Builder** in the dashboard, with no code, and embed it
+with a publishable key.
+
+## Build a widget
+
+<Steps>
+<Step>
+
+### Pick the kind
+
+In **Content › Builder**, choose a widget kind from the catalog below. Kinds that serve several sports ask for
+the sport.
+
+</Step>
+<Step>
+
+### Set the options
+
+Choose the default match, team or competition, what to show (each kind has its own `show…` options), the
+language and the market. The preview updates as you go.
+
+</Step>
+<Step>
+
+### Apply your theme
+
+A widget follows your brand theme (colors, fonts, corners and density, in light and dark) and can override
+only what differs. Themes live in **Content › Themes**; [Cosmos AI](/products/cosmos-ai) can propose one from
+your brand manual or your website.
+
+</Step>
+<Step>
+
+### Embed it
+
+Copy the snippet. Each save raises the widget's version, and embedded widgets pick up the new configuration on
+their own.
+
+</Step>
+</Steps>
+
+## Embed with HTML
+
+```html
+<script src="https://platform.galaxiesports.com/embed.js" async></script>
+<galaxie-widget widget="<widget id>" key="gs_pk_live_…"></galaxie-widget>
+```
+
+The element reads the configuration you saved. Page attributes override the default entity, so one widget
+serves every match or team page:
+
+| Attribute | What it sets |
+| --- | --- |
+| `event-id`, `team-id`, `competition-id`, `person-id` | The page's match, team, competition or person |
+| `locale`, `market` | Language and country of the page |
+| `fan-token` | A fixed fan token. Prefer `window.galaxieSports.getFanToken` ([fan sign-in](/products/fans)) |
+
+## Install as React components
+
+Each widget is also a React component you install in your project with the shadcn CLI. The Builder shows the
+exact command for each widget. Wrap the components in `GalaxieWidgetProvider` with your publishable key, theme
+and language.
+
+```tsx
+<GalaxieWidgetProvider
+  baseUrl="https://api.galaxiesports.com"
+  publishableKey="gs_pk_live_…"
+  theme={theme}
+  locale="en"
+>
+  <GalaxieMatchCard eventId="…" />
+</GalaxieWidgetProvider>
+```
+
+## Publishable keys
+
+Widgets call the API from the browser with a [publishable key](/authentication), limited to your domains. A
+site key serves every widget of the site and also carries the fan token; a key tied to a single widget cannot
+use fan features ([`403 PUBLISHABLE_KEY_NOT_ALLOWED`](/errors/publishable-key-not-allowed)).
+
+## Catalog
+
+### Matches
+
+| Widget | Kind | What it shows | Needs |
+| --- | --- | --- | --- |
+| Match card | `match_card` | Crests, score, live minute, competition and local kick-off time for one match. | `eventId` |
+| Play by play | `match_timeline` | Goals, cards, substitutions, VAR and every other incident, minute by minute, updating itself during the match. | `eventId` |
+| Today's games | `live_list` | The day's games or only live ones, grouped by competition, refreshing while play is on. | — |
+| Score ticker | `score_ticker` | Live scores scrolling in a strip along the bottom of the screen, for broadcasters and TV apps. | — |
+| Countdown | `countdown` | Time left until kick-off, with crests, competition and where to watch. Once the match starts, it turns into the live score. | `eventId` |
+| Match stats | `match_stats` | Side-by-side match stats bars: possession, shots, corners, fouls and whatever else the API provides. | `eventId` |
+| Lineups | `lineups` | Both teams drawn on the pitch, with starters, substitutes and head coach, as soon as they are announced. | `eventId` |
+| Head to head | `head_to_head` | The record between both teams (wins, draws) and their most recent meetings. | `eventId` |
+| What's at stake | `match_stakes` | The fan voice: what each team needs, fan tags ("In the title race") and the chant from the stands. | `eventId` |
+| AI match context | `ai_context` | The outlook before the match, race or fight and the recap afterwards, written with AI from the event data. | `eventId` |
+| Match videos | `related_videos` | Highlights, goals, interviews and reactions from official channels and the press, in the official player. | `eventId` |
+| Match prediction | `match_prediction` | The chance of each result, who should win, the goals line and how both teams compare, before kick-off. | `eventId` |
+| Match odds | `match_odds` | Pre-match odds as a consensus across bookmakers (average and best): result, double chance, goals and both teams to score. | `eventId` |
+| Absences | `sidelined` | Injured, suspended and doubtful players for each team before the match, with the reason and return date. | — |
+| Where to watch | `where_to_watch` | Where to watch the match in a country: free-to-air TV, pay TV channels and "also available on", with each operator or streaming plan, its channels and included streaming. | `eventId`, `market` |
+| Your channels guide | `channel_guide` | What’s on today, hour by hour, on your channels: each game with the channels in your lineup that carry it. | `widgetId` |
+| Derbies of the week | `upcoming_derbies` | The big derbies coming up, with local kick-off time, rivalry level, head-to-head record and where to watch. | — |
+
+### Competitions and teams
+
+| Widget | Kind | What it shows | Needs |
+| --- | --- | --- | --- |
+| Standings table | `standings` | Competition standings by group, with the qualification zone highlighted. | `competitionId` |
+| Knockout bracket | `bracket` | The knockout bracket (round of 16, quarter-finals, semi-finals and final) with scores, two legs, aggregate and penalties. In basketball, baseball, hockey and volleyball playoffs, each series with its wins. | `competitionId` |
+| Top scorers and leaders | `competition_leaders` | Top scorers, assist leaders or most-booked players in the competition, with the team crest. | `competitionId` |
+| Roll of honour | `champions_gallery` | Who won each edition of the competition, year by year, with the crest, the runner-up and the most titles. | `competitionId` |
+| Team card | `team_card` | Crest, recent form (W/D/L), the next match and the competitions the team is playing in. | `teamId` |
+| Team schedule | `team_schedule` | A club's upcoming matches in local time and its latest results with W/D/L. | `teamId` |
+| Team statistics | `team_stats` | A team's season numbers: games, wins, goals, form, home and away, goals by minute, streaks and formations. | `teamId` |
+| Team squad | `team_squad` | A club's players by position, with photo, shirt number, age and nationality, plus the coaches. | `teamId` |
+| Player profile | `player_profile` | A player with current club, season numbers, clubs, seasons, trophies and transfers. | `personId` |
+| Transfer market | `transfer_market` | Recent signings and departures for a team or a competition, with date, origin or destination club and type. | — |
+
+### Motorsport and combat
+
+| Widget | Kind | What it shows | Needs |
+| --- | --- | --- | --- |
+| Race result | `race_result` | Classification of an F1 session: position, driver, team, time, grid and fastest lap. | `eventId` |
+| Grand Prix weekend | `race_weekend` | Practice, qualifying, sprint and race sessions in the reader's time, with each session winner. | `eventId` |
+| Calendar | `season_calendar` | The F1 season with each Grand Prix winner, or upcoming MMA events with their main event. | `competitionId` |
+| Athlete profile | `athlete_profile` | An F1 driver with season and career numbers, or an MMA fighter with record and recent fights. | `teamId` |
+| Fight card | `fight_card` | Every bout of an MMA event, from the main card to the prelims, with each result. | `eventId` |
+
+### Equestrian
+
+| Widget | Kind | What it shows | Needs |
+| --- | --- | --- | --- |
+| Competition result | `equestrian_results` | Show jumping standings: rider, horse, faults and time, as published by the federation. | — |
+| Equestrian ranking | `equestrian_ranking` | Riders in the observed rankings, with flag, horse and points. | — |
+| Competition calendar | `equestrian_calendar` | Upcoming show jumping competitions with level (CSI5*, CSIO) and venue, or the latest ones. | — |
+| Rider profile | `rider_profile` | A rider with country, starts, wins and podiums, horses, ranking and latest results. | — |
+| Horse profile | `horse_profile` | A horse with breed, age and coat, pedigree, riders and latest results. | — |
+
+### Olympic and Pan American Games
+
+| Widget | Kind | What it shows | Needs |
+| --- | --- | --- | --- |
+| Medal table | `medal_table` | The Olympic or Pan American medal table, by golds or total, with a highlighted country. | — |
+| Country today at the Games | `country_today` | "Brazil today": the country’s events of the day in local time, medal events and the medals won. | — |
+| Games schedule | `games_schedule` | The day’s events across all sports, with phase, venue, live events and medal events. | — |
+| Country athletes | `country_athletes` | The country’s athletes at the Games, medallists first, with each one’s medals and events. | — |
+| Medal history | `medal_history` | The country’s medals at each Olympic and Pan American Games, most recent first, with the total. | — |
+
+### Fan products
+
+| Widget | Kind | What it shows | Needs |
+| --- | --- | --- | --- |
+| Live chat | `live_chat` | The match room: fans chat live, with the match inside the chat and reactions. Reading needs no sign-in; writing needs the fan's sign-in. | `eventId` |
+| Community feed | `community_feed` | The Community of the page's team, competition, athlete or sport: fans join, accept the terms, read the feed, post, like, comment and report. Volunteers moderate right there. Needs the fan's sign-in. | — |
+| Achievements and leaderboard | `fan_achievements` | The fan's shelf: earned and locked achievements, each one's tier (Bronze to Legendary), progress to the next, rarity and the program leaderboard. Needs the fan's sign-in. | — |
+| Card album | `fan_cards` | The fan's album: the cards they own and the ones still missing, by achievement family, with how to earn each one. No draws, purchases or trading. Needs the fan's sign-in. | — |
+| Campaigns and prizes | `fan_campaigns` | The program's campaigns with their prizes, when each one is won and the official rules, plus the prizes the fan has won, with the code when there is one. Free, no purchase and no draw. Prizes are for adults (18+) only. Needs the fan's sign-in. | — |
+| Shopping | `shop_the_game` | Official merchandise for the teams in the game (or the team, competition or athlete on the page) from the partner stores you pick, with your own affiliate code. | `widgetId` |
+
+Fan products need their module and the fan's sign-in: see [Live chat](/products/live-chat),
+[Communities](/products/communities), [Gamification](/products/gamification) and
+[Shop the Game](/products/shopping).

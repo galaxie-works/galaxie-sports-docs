@@ -1,0 +1,91 @@
+---
+title: Cosmos AI
+description: La IA que activas en tu panel para moderación asistida, un asistente del panel y temas de marca, pagada con créditos prepagos.
+---
+
+**Cosmos AI** es la IA que trabaja para tu equipo dentro del panel de Galaxie. Modera el chat en vivo y las
+Comunidades con la autonomía que permitas, responde preguntas sobre tus datos y la plataforma, y crea temas de
+widgets a partir de tu marca. Módulo: `cosmos_ai`.
+
+Cosmos funciona con **créditos** prepagos. Nunca ves tokens, modelos ni costos técnicos: cada función muestra
+su estimación en créditos antes de ejecutarse, y tu extracto muestra cuánto usó cada una.
+
+## Qué hace
+
+| Función | Qué es |
+| --- | --- |
+| Moderación del chat y de las Comunidades | Lee mensajes y posts denunciados o marcados y actúa dentro de tus reglas |
+| Moderación de imágenes | Revisa las fotos que los aficionados agregan a los posts, con reglas más estrictas para público joven |
+| Apelaciones | Prepara para tus moderadores la revisión de la apelación de un aficionado contra una sanción |
+| Informe de la sala | Resumen de lo que pasó en una Match Room |
+| Asistente del panel | Responde preguntas sobre tus datos, las pantallas del panel y la documentación de la API |
+| Sugerencias | Sugerencias de encuestas y trivias para Comunidades y Match Rooms, que apruebas antes de publicarlas |
+| Tema de marca | Lee tu manual de marca (PDF) o tu sitio web y propone temas claro y oscuro para los widgets, con contraste verificado (WCAG AA) |
+
+El PDF o el sitio se lee como dato, nunca como instrucción, y no se guarda: solo queda el tema que guardes.
+
+## Moderación bajo tu control
+
+Toda función de moderación empieza **apagada**. Eliges, en **Intelligence › Cosmos AI** en el panel:
+
+| Ajuste | Opciones |
+| --- | --- |
+| Dónde actúa | Chat en vivo, Comunidades, imágenes, apelaciones, informe de la sala |
+| Lectura completa | Lee todos los mensajes, no solo los denunciados o marcados. Opción paga, apagada por defecto |
+| Rigor | Un nivel general de 0 a 4, ajustable por categoría: ofensa, odio, acoso, contenido sexual, spam y datos personales |
+| Autonomía, por acción | `flag` (solo marca para una persona), `notify` (actúa y avisa a tu equipo) o `auto` (actúa sola) |
+| Duración del silencio | 1 a 24 horas |
+| Roles del equipo | El contenido de estos roles solo se marca, Cosmos nunca lo oculta ni lo silencia |
+
+Algunos límites no cambian:
+
+- Los enlaces de apuestas y el contenido sexual que involucra a menores siempre se bloquean al nivel máximo.
+- Ocultar y silenciar pueden llegar a `auto`, dentro del techo que define Galaxie. Suspender y banear siempre
+  requieren una persona: Cosmos solo los marca.
+- Las reglas y el clasificador corren primero y no cuestan nada. Solo las llamadas al modelo de IA usan
+  créditos.
+
+Cada cambio en estos ajustes queda versionado con quién lo hizo y cuándo.
+
+## Créditos
+
+| Ítem | Cómo funciona |
+| --- | --- |
+| Prueba | Cuando activas Cosmos por primera vez, tu cuenta recibe créditos de prueba (250 por defecto), válidos por 90 días. Apagarla y encenderla de nuevo no da otra prueba |
+| Paquetes | Se compran en el panel con tarjeta (y Pix en Brasil). Los créditos comprados no vencen |
+| Estimación | Cada función muestra su estimación antes de ejecutarse; pagas el uso real, nunca más que tu saldo |
+| Extracto | Cada uso, compra, reembolso y ajuste, con filtro por fecha, sala, función y usuario, y exportación CSV |
+
+<Callout title="Cuando se acaban los créditos">
+El chat nunca se apaga. La moderación vuelve a las reglas y a tu cola humana hasta que compres más créditos.
+</Callout>
+
+## Cómo activarlo
+
+<Steps>
+<Step>
+
+### Contrata el módulo
+
+`cosmos_ai` se contrata aparte y se cobra en créditos.
+
+</Step>
+<Step>
+
+### Activa las funciones que quieras
+
+En **Intelligence › Cosmos AI**, habilita cada función y define las reglas de moderación. Tus roles deciden quién
+puede usar el asistente y quién puede cambiar los ajustes.
+
+</Step>
+<Step>
+
+### Sigue el extracto
+
+Vigila el saldo y el extracto, y compra un paquete antes de que se acabe el saldo.
+
+</Step>
+</Steps>
+
+Cosmos funciona en el panel y dentro de la moderación del [Chat en vivo](/es/products/live-chat) y de las
+[Comunidades](/es/products/communities). No tiene rutas propias en la API pública.

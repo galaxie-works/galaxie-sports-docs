@@ -1,0 +1,89 @@
+---
+title: Shop the Game
+description: Produtos oficiais dos times, da competição ou do atleta da página, de lojas parceiras, com o seu código de afiliado.
+---
+
+O **Shop the Game** mostra produtos oficiais ao lado do conteúdo: as camisas dos dois times na página da
+partida, os produtos do time na página do time, os da competição ou do atleta nas páginas deles. O torcedor
+compra na loja parceira, fora do seu app. Módulo: `shopping`.
+
+Os produtos são curados pela Galaxie e ligados às entidades do catálogo (times, seleções, competições, atletas
+e pilotos). Cada produto traz o preço e o estoque da loja, em cache por no máximo 24 horas, e uma imagem
+servida pela própria loja.
+
+<Callout title="Links de afiliado">
+Os links de compra são de afiliado. Mostrar o aviso "podemos receber uma comissão" é obrigatório, e toda
+resposta diz isso em `disclosure: "affiliate"`.
+</Callout>
+
+## Como ligar
+
+<Steps>
+<Step>
+
+### Contrate o módulo
+
+O `shopping` é contratado à parte. Sem ele, as rotas respondem
+[`403 MODULE_NOT_IN_PLAN`](/pt/errors/module-not-in-plan).
+
+</Step>
+<Step>
+
+### Crie um widget Shop the Game
+
+No Builder, escolha as lojas e a ordem delas (até 20). Para cada loja, escolha o caminho:
+
+| Caminho | Como funciona |
+| --- | --- |
+| Seu próprio código | O seu código de afiliado vai no link, e a loja paga a comissão a você |
+| Pela Galaxie | Onde a loja permite, a venda passa pela parceria da Galaxie |
+
+</Step>
+<Step>
+
+### Confirme onde ele vai aparecer
+
+O Builder pergunta onde o widget vai rodar (seu site, um app de celular, uma smart TV, um público com menos de
+13 anos, uma área de recompensas). Os programas de afiliados têm regras para cada caso, e o widget só lista
+lojas depois que essa conferência é confirmada na versão atual das regras. Uma versão nova das regras pede
+nova confirmação.
+
+</Step>
+<Step>
+
+### Embuta
+
+Cole o trecho na página, com a partida, o time, a competição ou o atleta da página.
+
+</Step>
+</Steps>
+
+## O widget
+
+O `shop_the_game` exige o `widgetId`. Passe a entidade da página com `eventId` (os dois times da partida),
+`teamId`, `competitionId` ou `personId`. Opções: `perTeam` (quantos produtos por time) e `showPrice`.
+
+```html
+<galaxie-widget widget="<id do widget>" key="gs_pk_live_…" event-id="<id da partida>"></galaxie-widget>
+```
+
+Quando não há produtos, a lista vem vazia e o widget se esconde. Cada clique é registrado (partida, time,
+produto e loja) e aparece em **Engagement › Shopping** no painel, com cliques e, quando a loja informa,
+comissões.
+
+## Proteção por idade
+
+Num destino que você marcou como tendo público com menos de 13 anos, o Shopping some por completo quando o
+Perfil do torcedor não informa a idade.
+
+## Rotas
+
+| Rota | O que devolve |
+| --- | --- |
+| `GET /v1/widgets/{id}/shop?kind=&entity=` | Os produtos da entidade da página nas lojas que você ligou nesse widget, na sua ordem e com o seu caminho para cada loja |
+| `GET /v1/shop/{kind}/{id}` | Produtos curados pela Galaxie para um time (`participant`), `competition` ou `person`, por loja |
+
+As duas aceitam a chave secreta ou a publicável. Parâmetros opcionais: `country` (país da loja), `event` (a
+partida, para medir o clique) e `lang`. Em contas de cliente, use a rota do widget: `GET /v1/shop/{kind}/{id}`
+sempre responde `200` com lista vazia. Os detalhes de requisição e resposta, com exemplos, estão na
+[referência da API](https://api.galaxiesports.com/docs).

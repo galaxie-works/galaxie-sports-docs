@@ -1,0 +1,224 @@
+---
+title: Webhook events
+description: Every topic Galaxie can send to your webhook, the module that unlocks it, when it fires and what the body carries.
+---
+
+Register an HTTPS URL in the dashboard (**Integrations › Webhooks**) and choose the topics. Each topic shows up
+only when your contract has its module. Signing, headers, verification and retries are the same for every
+topic and are explained in [Real time](/realtime#webhooks).
+
+## Body
+
+**Data topics** (`event.*` and `where_to_watch.changed`) send the same `RealtimeChange` as the SSE stream: the
+topic, the event, the fields that changed and their new values. Read the event's REST route for the full state.
+
+**Engagement topics** share one envelope:
+
+```json
+{
+  "id": "1042",
+  "topic": "game.level.reached",
+  "occurred_at": "2026-11-29T23:58:10.000Z",
+  "data": {
+    "profile_id": "01a17500-0000-7000-8000-000000000001",
+    "program_country": "BR",
+    "level": 5,
+    "previous_level": 4,
+    "points": 2510,
+    "min_points": 2500,
+    "source_event": "01a17a10-0000-7000-8000-000000000001"
+  }
+}
+```
+
+They identify the fan only by the opaque `profile_id` (the one in the [fan token](/products/fans)), never by
+email, ID document, phone or name. Treat every topic as delivered at least once: drop duplicates with the
+`idempotency-key` header.
+
+## Topics
+
+| Topic | Module | When |
+| --- | --- | --- |
+| `event.status_changed` | `core_data` | Match status |
+| `event.score_changed` | `core_data` | Score |
+| `event.incident_added` | `core_data` | Incidents |
+| `where_to_watch.changed` | `where_to_watch` | Where to watch |
+| `event.context_published` | `live_intelligence` | Preview and recap (AI) |
+| `event.related_content_changed` | `related_content` | Related videos |
+| `game.prediction.scored` | `gamification` | Prediction scored |
+| `game.prediction.reverted` | `gamification` | Prediction reverted |
+| `game.achievement.step_reached` | `gamification` | Achievement step reached |
+| `game.card.granted` | `gamification` | Card granted |
+| `game.collection.completed` | `gamification` | Collection completed |
+| `game.level.reached` | `gamification` | Level reached |
+| `game.prize.awarded` | `gamification` | Prize awarded |
+| `game.campaign.closed` | `gamification` | Campaign closed |
+
+## Match data
+
+### `event.status_changed`
+
+The event status changed (kickoff, half-time, full time, postponement). The body is a `RealtimeChange`, the same as in SSE.
+
+
+### `event.score_changed`
+
+The event score changed. The body is a `RealtimeChange`, the same as in SSE.
+
+
+### `event.incident_added`
+
+New plays in the event timeline (goals, cards, substitutions). The body is a `RealtimeChange`, the same as in SSE.
+
+
+## Where to watch
+
+### `where_to_watch.changed`
+
+The event's where-to-watch options changed in your markets. The body is a `RealtimeChange`, the same as in SSE.
+
+
+## Live Intelligence
+
+### `event.context_published`
+
+An event context text was published. The body is a `RealtimeChange`, the same as in SSE.
+
+
+## Related content
+
+### `event.related_content_changed`
+
+The related videos for the event changed. The body is a `RealtimeChange`, the same as in SSE.
+
+
+## Gamification
+
+### `game.prediction.scored`
+
+The match ended and a fan's Prediction received its final Points (zero if wrong). Sent once per Prediction, after the result correction window.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `data.profile_id` | string | Opaque ID of the fan's Profile (the token's `profile_id`). Never an email or ID document. |
+| `data.program_country` | string | Program country (ISO 3166-1 alpha-2). |
+| `data.event_id` | string |  |
+| `data.kind` | `exact_score`, `winner`, `quantity` |  |
+| `data.points` | integer |  |
+| `data.full_hit` | boolean | Perfect hit. |
+
+### `game.prediction.reverted`
+
+During the match, a Prediction that was correct stopped being correct (goal disallowed by VAR, score corrected). The scoring was provisional: no Points are reversed.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `data.profile_id` | string | Opaque ID of the fan's Profile (the token's `profile_id`). Never an email or ID document. |
+| `data.program_country` | string |  |
+| `data.event_id` | string |  |
+| `data.kind` | `exact_score`, `winner`, `quantity` |  |
+
+### `game.achievement.step_reached`
+
+A fan reached a Step of an Achievement (lifetime or season). With `completed`, it was the last Step. Use it to deliver the reward your program ties to that Step.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `data.profile_id` | string | Opaque ID of the fan's Profile (the token's `profile_id`). Never an email or ID document. |
+| `data.program_country` | string |  |
+| `data.achievement_id` | string | Stable ID of the Achievement in the catalog (`predictions.correct`). |
+| `data.season` | string | `all` (lifetime) or the season year. |
+| `data.step` | integer |  |
+| `data.completed` | boolean |  |
+| `data.card_key` | string or null | Card awarded by the Step. |
+| `data.rule_version` | integer | Version of the program rules in force when the fact was counted. Always present from 2026-11-19. |
+| `data.source_event` | string | ID of the real fact that triggered it (the settled Prediction, the match watched), opaque and stable: the same fact never triggers twice. |
+
+### `game.card.granted`
+
+A fan earned a Card by reaching an Achievement Step. The Card is guaranteed per Step: no draws, no purchases and no trading. Sent together with the `game.achievement.step_reached` for the same Step.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `data.profile_id` | string | Opaque ID of the fan's Profile (the token's `profile_id`). Never an email or ID document. |
+| `data.program_country` | string |  |
+| `data.card_key` | string | Stable key of the Card in the catalog (`predictions.correct.1`). |
+| `data.achievement_id` | string |  |
+| `data.season` | string | `all` (lifetime) or the season year. |
+| `data.step` | integer |  |
+| `data.rule_version` | integer | Version of the program rules in force when the fact was counted. |
+| `data.source_event` | string | ID of the real fact that triggered it (the settled Prediction, the match watched), opaque and stable: the same fact never triggers twice. |
+
+### `game.collection.completed`
+
+A fan completed a Card Collection and unlocked its cosmetic (frame, background or title). Sent once per Collection and Profile. A Collection with a Card whose Achievement is off does not complete until it comes back.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `data.profile_id` | string | Opaque ID of the fan's Profile (the token's `profile_id`). Never an email or ID document. |
+| `data.program_country` | string |  |
+| `data.collection_id` | string | Stable Collection ID in the Catalog (`afl.comebacks`). |
+| `data.cards` | integer | How many Cards the Collection has. |
+| `data.unlock` | object | The cosmetic the Collection unlocked. |
+| `data.unlock.kind` | `frame`, `background`, `title` |  |
+| `data.unlock.id` | string | Cosmetic ID in the Catalog (`title.last_quarter_hero`). |
+| `data.rule_version` | integer | Version of the program rules in force when the closing Card was earned. |
+| `data.source_event` | string | ID of the real-world fact behind the last Card, opaque and stable: a Collection never completes twice. |
+
+### `game.level.reached`
+
+A fan's Points in the program passed the minimum of a new Level. The Level comes from the highest Points total the fan has ever had: reversing a corrected Prediction does not remove a Level, and the same Level is never notified twice. Use it to deliver what your program ties to the Level.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `data.profile_id` | string | Opaque ID of the fan's Profile (the token's `profile_id`). Never an email or ID document. |
+| `data.program_country` | string |  |
+| `data.level` | integer | The new Level (1 is the starting level). |
+| `data.previous_level` | integer |  |
+| `data.points` | integer | Fan's Points after the credit. |
+| `data.min_points` | integer | Minimum Points of the new Level. |
+| `data.source_event` | string | ID of the Points credit that led to the Level, opaque. |
+
+### `game.prize.awarded`
+
+An account won a Prize in a Campaign (Ranking position, Level or Achievement Step). You deliver it to the account holder, through your own channel. With `status` = `pending_client`, the account holder was not reported as an adult: resolve that before delivering. Sent once per Prize awarded; a minor account holder triggers no notification (the Ranking Prize passes to the next in line).
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `data.award_id` | string |  |
+| `data.campaign_id` | string |  |
+| `data.prize_id` | string |  |
+| `data.program_country` | string |  |
+| `data.external_account_id` | string | Account ID in your system (the one in the token). |
+| `data.profile_id` | string | Opaque ID of the fan's Profile (the token's `profile_id`). Never an email or ID document. |
+| `data.status` | `awarded`, `pending_client` |  |
+| `data.trigger` | `rank`, `level`, `achievement_step` |  |
+| `data.position` | integer or null | Ranking position; `null` for the other triggers. |
+| `data.has_code` | boolean | A batch code was attached to the Prize (shown only to 18+ Profiles). |
+
+### `game.campaign.closed`
+
+A Campaign's period ended: the Ranking was frozen and the Prizes awarded (each one is also sent in `game.prize.awarded`). The full list of winners is in the dashboard and the export.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `data.campaign_id` | string |  |
+| `data.program_country` | string |  |
+| `data.basis` | `ranking_month`, `ranking_year`, `achievements` |  |
+| `data.period` | string or null |  |
+| `data.awarded` | integer | Prizes awarded (including pending ones). |
+| `data.pending_client` | integer |  |
+
+## Planned
+
+Documented, but not sent yet. They do not show up in the dashboard.
+
+| Topic | Module | What it will mean |
+| --- | --- | --- |
+| `chat.room.opened` | `live_chat` | A match room opened for fans. |
+| `community.campaign.closed` | `communities` | Not emitted: the Campaign belongs to the Gamification module and is published as `game.campaign.closed`. |
+| `game.achievement.level_reached` | `gamification` | Planned under the old term; not emitted. Use `game.achievement.step_reached`, which carries the Step. |
+| `game.points.expiring` | `gamification` | Will not be emitted: program Points do not expire (program rule). Kept in the registry so you know you do not need to handle expiry. |
+| `shop.click.registered` | `shopping` | An outbound click to an offer was recorded. Does not identify the fan. |
+| `cosmos.balance.low` | `cosmos_ai` | Your Cosmos AI credit balance fell below the configured alert. |
+| `fan.profile.deleted` | `live_chat`, `communities`, `gamification`, `shopping`, `cosmos_ai` | A fan's Profile was deleted (anonymized). Delete anything you store associated with this `profile_id`. |

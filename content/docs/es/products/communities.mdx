@@ -1,0 +1,123 @@
+---
+title: Comunidades
+description: Un espacio permanente para cada equipo, competición, atleta o deporte, con feed, encuestas, trivias, pronóstico de llaves y moderadores voluntarios.
+---
+
+Una **Comunidad** reúne a los aficionados de un **Ancla**: un equipo, una competición, un atleta o un deporte
+entero. A diferencia de la [Match Room](/es/products/live-chat), que vive un partido, una Comunidad es permanente y
+solo los miembros participan. Módulo: `communities`.
+
+Tú decides qué Comunidades existen; los aficionados nunca crean una. Todo requiere el
+[token del aficionado](/es/products/fans): sin sesión no se muestra nada, y quien no es miembro solo ve la vitrina.
+
+## Qué encuentran los miembros
+
+| Función | Qué es |
+| --- | --- |
+| Feed | Posts de los miembros, de tu equipo y posts automáticos de los partidos, con me gusta y comentarios. Los fijados van primero |
+| Posts automáticos | `upcoming`, `kickoff`, `goal` y `full_time` de los partidos del Ancla, con texto listo en `pt-BR`, `es` y `en`. Un gol anulado por el VAR se queda, marcado como `cancelled` |
+| Partidos | Los partidos del Ancla con un acceso a cada Match Room (con el módulo `live_chat`) |
+| Encuestas | Tuyas o automáticas, un voto por aficionado, resultados en vivo |
+| Trivia | Preguntas con la respuesta revelada después de que el aficionado responde. Acertar da Puntos en la [Gamificación](/es/products/gamification) |
+| Pronóstico de llaves | El aficionado completa toda la fase eliminatoria, hasta el campeón, antes del primer partido (fútbol y básquetbol) |
+| Miembros | El total, y la lista de miembros adultos que hicieron pública su foto |
+
+## Quién puede qué
+
+| Acción | Quién |
+| --- | --- |
+| Leer el feed, dar me gusta, votar, responder trivias, completar las llaves | Cualquier miembro, incluidos los de 13 a 17 años |
+| Publicar y comentar | Miembros de 18 años o más que aceptaron los términos vigentes |
+| Agregar una foto a un post | Miembros adultos, solo cuando activas las fotos de miembros (apagadas por defecto) |
+| Ocultar posts y comentarios, silenciar hasta 60 minutos | Moderadores voluntarios que nombras para esa Comunidad |
+
+## Cómo activarlo
+
+<Steps>
+<Step>
+
+### Contrata el módulo y elige el alcance
+
+Con `communities` en tu contrato, abre **Engagement › Communities** en el panel y elige qué Anclas tienen una
+Comunidad.
+
+</Step>
+<Step>
+
+### Configura cada Comunidad
+
+Modo de entrada, términos, funciones (posts de miembros, chat, fotos de miembros) y moderadores voluntarios.
+
+</Step>
+<Step>
+
+### Llévala a los aficionados
+
+Inserta el widget **Community feed** en tus páginas de equipo, competición o atleta, o publica la App de la
+Comunidad.
+
+</Step>
+</Steps>
+
+### Modos de entrada
+
+| Modo | Cómo entra un aficionado |
+| --- | --- |
+| `open` | Entra de inmediato |
+| `approval` | Abre una solicitud que espera en tu cola |
+| `closed` | Solo por invitación (`invite_code`) |
+
+Cuando una Comunidad tiene términos, el aficionado envía la versión que leyó al entrar. Si publicas términos
+nuevos, los miembros siguen leyendo pero deben aceptarlos de nuevo
+(`POST /v1/communities/{communityId}/accept`) antes de escribir. Los rechazos vuelven como `409` con el motivo:
+`not_active`, `invite_required`, `invite_invalid`, `terms_required` o `removed`.
+
+## El widget
+
+`community_feed` encuentra la Comunidad por `communityId`, o por el `teamId`, `competitionId`, `personId` o
+`sport` de la página. El aficionado entra, acepta los términos, lee, publica, da me gusta, comenta y denuncia en
+el mismo widget, y los moderadores voluntarios actúan ahí mismo. Opciones: `height` y `showComposer`.
+
+```html
+<galaxie-widget widget="<id del widget>" key="gs_pk_live_…" team-id="<id del equipo>"></galaxie-widget>
+```
+
+## App de la Comunidad
+
+Para un sitio de comunidad completo en vez de un widget, la App de la Comunidad corre en
+`<slug>.community.galaxiesports.com` con tu marca. Configúrala con `PUT /v1/community-app/site` (el subdominio,
+la marca y tu página de login). Para enviar ahí a un aficionado con sesión, tu servidor cambia su token por un
+código de un solo uso con `POST /v1/community-app/handoffs` y redirige a la `url` devuelta.
+
+## Encuestas, trivias y llaves desde tu servidor
+
+| Ruta | Qué hace |
+| --- | --- |
+| `POST /v1/polls` con `community_id` | Crea una encuesta de la Comunidad. La pregunta y las opciones pasan por las reglas de moderación |
+| `PATCH /v1/polls/{pollId}` | Cierra la votación |
+| `POST /v1/trivia` con `community_id` | Crea una pregunta, en vivo o como `draft` |
+| `PATCH /v1/trivia/{questionId}` | Publica un borrador o cierra la pregunta |
+| `POST /v1/brackets` | Abre el pronóstico de llaves de la temporada con los cruces de la primera ronda (una potencia de 2) |
+
+En el pronóstico de llaves, cada acierto vale el doble que en la ronda anterior: 10, 20, 40 y 80 puntos.
+
+## Rutas del aficionado
+
+| Ruta | Notas |
+| --- | --- |
+| `GET /v1/communities` | Las Comunidades del aficionado, con su situación en cada una |
+| `GET /v1/communities/{communityId}` | Vitrina: nombre, Ancla, miembros, modo de entrada, términos y funciones |
+| `POST /v1/communities/{communityId}/join`, `/leave`, `/accept` | Entrar, salir o aceptar términos nuevos |
+| `GET /v1/communities/{communityId}/posts` | Feed, solo miembros |
+| `POST /v1/communities/{communityId}/posts` | Publicar, 18+ |
+| `GET`, `POST /v1/posts/{postId}/comments` | Comentarios |
+| `PUT`, `DELETE /v1/posts/{postId}/like` | Dar y quitar me gusta |
+| `GET /v1/communities/{communityId}/games` | Los partidos del Ancla y sus Match Rooms |
+| `GET /v1/communities/{communityId}/members` | Miembros |
+| `GET /v1/communities/{communityId}/polls`, `/trivia` | Encuestas y trivias |
+| `POST /v1/polls/{pollId}/votes`, `POST /v1/trivia/{questionId}/answers` | Votar y responder |
+| `GET /v1/brackets/{contestId}`, `PUT /v1/brackets/{contestId}/entry` | Pronóstico de llaves |
+
+Las escrituras se rechazan con `409` y un motivo (`not_member`, `member_posts_off`, `terms_required`,
+`sanctioned`, `age_band`). Los detalles de solicitud y respuesta, con ejemplos, están en la
+[referencia de la API](https://api.galaxiesports.com/docs).

@@ -1,0 +1,123 @@
+---
+title: Comunidades
+description: Um espaço permanente para cada time, competição, atleta ou esporte, com feed, enquetes, quizzes, palpite de chaveamento e moderadores voluntários.
+---
+
+Uma **Comunidade** reúne os torcedores de uma **Âncora**: um time, uma competição, um atleta ou um esporte
+inteiro. Diferente da [Match Room](/pt/products/live-chat), que vive um jogo, a Comunidade é permanente e só os
+membros participam. Módulo: `communities`.
+
+Você decide quais Comunidades existem; o torcedor nunca cria uma. Tudo exige o
+[token do torcedor](/pt/products/fans): sem login nada aparece, e quem não é membro só vê a vitrine.
+
+## O que o membro encontra
+
+| Recurso | O que é |
+| --- | --- |
+| Feed | Posts dos membros, da sua equipe e posts automáticos das partidas, com curtidas e comentários. Os fixados vêm primeiro |
+| Posts automáticos | `upcoming`, `kickoff`, `goal` e `full_time` das partidas da Âncora, com texto pronto em `pt-BR`, `es` e `en`. Um gol anulado pelo VAR fica, marcado como `cancelled` |
+| Jogos | As partidas da Âncora com atalho para cada Match Room (com o módulo `live_chat`) |
+| Enquetes | Suas ou automáticas, um voto por torcedor, resultado ao vivo |
+| Quiz | Perguntas com a resposta revelada depois que o torcedor responde. Acertar dá Pontos na [Gamificação](/pt/products/gamification) |
+| Palpite de chaveamento | O torcedor preenche todo o mata-mata, até o campeão, antes do primeiro jogo (futebol e basquete) |
+| Membros | O total, e a lista dos membros adultos que deixaram a foto pública |
+
+## Quem pode o quê
+
+| Ação | Quem |
+| --- | --- |
+| Ler o feed, curtir, votar, responder o quiz, preencher o chaveamento | Qualquer membro, inclusive de 13 a 17 anos |
+| Postar e comentar | Membros com 18 anos ou mais que aceitaram os termos em vigor |
+| Pôr foto num post | Membros adultos, só quando você liga as fotos dos membros (desligadas por padrão) |
+| Esconder posts e comentários, silenciar por até 60 minutos | Moderadores voluntários que você nomeia naquela Comunidade |
+
+## Como ligar
+
+<Steps>
+<Step>
+
+### Contrate o módulo e escolha o escopo
+
+Com `communities` no contrato, abra **Engagement › Communities** no painel e escolha quais Âncoras ganham uma
+Comunidade.
+
+</Step>
+<Step>
+
+### Configure cada Comunidade
+
+Modo de entrada, termos, recursos (posts dos membros, chat, fotos dos membros) e moderadores voluntários.
+
+</Step>
+<Step>
+
+### Leve ao torcedor
+
+Embuta o widget **Community feed** nas páginas de time, competição ou atleta, ou publique o App da Comunidade.
+
+</Step>
+</Steps>
+
+### Modos de entrada
+
+| Modo | Como o torcedor entra |
+| --- | --- |
+| `open` | Entra na hora |
+| `approval` | Abre um pedido que espera na sua fila |
+| `closed` | Só por convite (`invite_code`) |
+
+Quando a Comunidade tem termos, o torcedor manda a versão que leu ao entrar. Se você publica termos novos, os
+membros continuam lendo, mas precisam aceitar de novo (`POST /v1/communities/{communityId}/accept`) antes de
+escrever. As recusas voltam como `409` com o motivo: `not_active`, `invite_required`, `invite_invalid`,
+`terms_required` ou `removed`.
+
+## O widget
+
+O `community_feed` acha a Comunidade pelo `communityId`, ou pelo `teamId`, `competitionId`, `personId` ou
+`sport` da página. O torcedor entra, aceita os termos, lê, posta, curte, comenta e denuncia no próprio widget,
+e os moderadores voluntários agem ali mesmo. Opções: `height` e `showComposer`.
+
+```html
+<galaxie-widget widget="<id do widget>" key="gs_pk_live_…" team-id="<id do time>"></galaxie-widget>
+```
+
+## App da Comunidade
+
+Para um site de comunidade inteiro em vez de um widget, o App da Comunidade roda em
+`<slug>.community.galaxiesports.com` com a sua marca. Configure com `PUT /v1/community-app/site` (o
+subdomínio, a marca e a sua página de login). Para mandar um torcedor logado para lá, o seu servidor troca o
+token dele por um código de uso único com `POST /v1/community-app/handoffs` e redireciona para a `url`
+devolvida.
+
+## Enquetes, quizzes e chaveamentos a partir do seu servidor
+
+| Rota | O que faz |
+| --- | --- |
+| `POST /v1/polls` com `community_id` | Cria uma enquete da Comunidade. Pergunta e opções passam pelas regras de moderação |
+| `PATCH /v1/polls/{pollId}` | Encerra a votação |
+| `POST /v1/trivia` com `community_id` | Cria uma pergunta, no ar ou como `draft` |
+| `PATCH /v1/trivia/{questionId}` | Publica um rascunho ou encerra a pergunta |
+| `POST /v1/brackets` | Abre o palpite de chaveamento da temporada com os confrontos da primeira fase (uma potência de 2) |
+
+No palpite de chaveamento, cada acerto vale o dobro da fase anterior: 10, 20, 40 e 80 pontos.
+
+## Rotas do torcedor
+
+| Rota | Notas |
+| --- | --- |
+| `GET /v1/communities` | As Comunidades do torcedor, com a situação dele em cada uma |
+| `GET /v1/communities/{communityId}` | Vitrine: nome, Âncora, membros, modo de entrada, termos e recursos |
+| `POST /v1/communities/{communityId}/join`, `/leave`, `/accept` | Entrar, sair ou aceitar termos novos |
+| `GET /v1/communities/{communityId}/posts` | Feed, só membros |
+| `POST /v1/communities/{communityId}/posts` | Postar, 18+ |
+| `GET`, `POST /v1/posts/{postId}/comments` | Comentários |
+| `PUT`, `DELETE /v1/posts/{postId}/like` | Curtir e descurtir |
+| `GET /v1/communities/{communityId}/games` | As partidas da Âncora e as Match Rooms delas |
+| `GET /v1/communities/{communityId}/members` | Membros |
+| `GET /v1/communities/{communityId}/polls`, `/trivia` | Enquetes e quizzes |
+| `POST /v1/polls/{pollId}/votes`, `POST /v1/trivia/{questionId}/answers` | Votar e responder |
+| `GET /v1/brackets/{contestId}`, `PUT /v1/brackets/{contestId}/entry` | Palpite de chaveamento |
+
+As escritas são recusadas com `409` e um motivo (`not_member`, `member_posts_off`, `terms_required`,
+`sanctioned`, `age_band`). Os detalhes de requisição e resposta, com exemplos, estão na
+[referência da API](https://api.galaxiesports.com/docs).

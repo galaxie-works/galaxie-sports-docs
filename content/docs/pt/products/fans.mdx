@@ -1,0 +1,156 @@
+---
+title: Login do torcedor
+description: O token do torcedor por trás de todo produto de engajamento, faixas de idade, prova de idade e o consentimento do responsável.
+---
+
+Chat ao vivo, Comunidades, Gamificação e os outros recursos do torcedor agem em nome de uma pessoa: o
+**torcedor**. A Galaxie nunca tem cadastro próprio. A sua plataforma faz o login do torcedor, e o seu servidor
+troca essa sessão por um **token do torcedor** de vida curta, que widgets e apps mandam nas rotas do torcedor.
+
+## Como funciona
+
+<Steps>
+<Step>
+
+### O seu servidor pede um token
+
+Com a chave secreta, chame `POST /v1/fans/tokens` com os seus próprios IDs da conta e do Perfil, o apelido, a
+faixa de idade, o país e o idioma. A Galaxie cria ou atualiza o Perfil e devolve um token válido por 15
+minutos.
+
+```bash
+curl https://api.galaxiesports.com/v1/fans/tokens \
+  -H "x-galaxie-key: $GALAXIE_KEY" \
+  -H "content-type: application/json" \
+  -d '{
+    "externalAccountId": "acc_8f2c1d",
+    "externalProfileId": "prof_3a9b",
+    "nickname": "verdao_92",
+    "ageBand": "18plus",
+    "country": "BR",
+    "locale": "pt-BR"
+  }'
+```
+
+</Step>
+<Step>
+
+### A página entrega o token aos widgets
+
+Exponha no seu site um endpoint que devolve um token novo para o usuário logado, e diga aos widgets como
+buscá-lo. Eles chamam de novo sempre que o token está para vencer.
+
+```html
+<script>
+  window.galaxieSports = {
+    getFanToken: () =>
+      fetch('/api/galaxie-token').then((r) => r.json()).then((j) => j.token),
+  };
+</script>
+<script src="https://platform.galaxiesports.com/embed.js" async></script>
+```
+
+Depois que o usuário entra ou sai sem recarregar a página, chame `refreshFanToken()` em qualquer elemento
+`<galaxie-widget>`: todos os widgets da página conferem a sessão de novo.
+
+</Step>
+<Step>
+
+### Apps e a sua própria interface chamam a API direto
+
+Mande o token como `Authorization: Bearer gft_…`. `GET /v1/fans/me` devolve o Perfil, o que a faixa de idade
+permite (`capabilities`) e o que ainda falta (`age_status`).
+
+</Step>
+</Steps>
+
+<Callout type="warn" title="O token não é guardado">
+Não salve o token: peça um novo ao seu servidor quando ele vencer. A chave publicável nunca emite token do
+torcedor, e campos fora da lista documentada são recusados com `400`.
+</Callout>
+
+## Widgets e a sessão
+
+O widget lê `GET /v1/fans/me` e mostra só o que o Perfil pode usar: "Entre para participar" sem token, só
+leitura para adolescentes onde o recurso escreve, indisponível para `under13`, tudo para adultos. Com uma
+função `getFanToken`, ele pede um token novo um minuto antes de vencer e de novo se a API recusar.
+
+| Evento ou chamada | Quando |
+| --- | --- |
+| `galaxie:fan-sign-in` (no document) | O torcedor clicou em "Entrar" num widget: abra o seu login |
+| `galaxie:fan-token-changed` (dispare no document) | O torcedor entrou ou saiu sem recarregar. O mesmo que `el.refreshFanToken()` |
+| `galaxie:fan-status` (no document, `detail.status`) | O `age_status` mudou: abra o fluxo do responsável ou da prova de idade |
+
+```js
+document.addEventListener('galaxie:fan-sign-in', () => location.assign('/login'));
+document.addEventListener('galaxie:fan-status', (e) => {
+  if (e.detail.status === 'needs_guardian') openGuardianFlow();
+  if (e.detail.status === 'needs_verification') openAgeCheck();
+});
+```
+
+Em React, passe `getFanToken` e `onFanSignIn` ao `GalaxieWidgetProvider`, envolva os recursos do torcedor em
+`<FanGate need="write">` e leia a sessão com `useFanSession()`. Num app nativo com WebView, injete o mesmo
+`window.galaxieSports.getFanToken` antes de a página carregar e peça o token com `surface: "store_app"`.
+
+O apelido passa pelas mesmas regras de texto das mensagens do chat. Um apelido que as viola recusa o token com
+[`400 INVALID_PARAMS`](/pt/errors/invalid-params) e `errors[0].path = "nickname"`, com um aviso curto para mostrar
+ao torcedor.
+
+## O que vai no token
+
+| Campo | Regra |
+| --- | --- |
+| `externalAccountId`, `externalProfileId` | Os seus IDs. Uma conta (o titular) pode ter vários Perfis, por exemplo uma família. Nunca um e-mail ou número de documento |
+| `nickname`, `avatarUrl` | O que os outros torcedores veem. Mudam só a partir do seu servidor, no próximo pedido de token |
+| `ageBand` | `under13`, `13`, `14_15`, `16_17` ou `18plus`. Nunca a data de nascimento |
+| `ageAssurance` | Como a idade foi comprovada: `self` (declarada), `estimated` ou `verified`, com a data e o fornecedor |
+| `guardian` | O consentimento do responsável legal quando a sua plataforma o coleta: `none`, `pending`, `granted` ou `revoked` |
+| `country`, `locale`, `timeZone` | País do programa (ISO 3166-1), idioma e o fuso IANA do torcedor |
+| `holderAdult` | Se o titular da conta é adulto. Sem `yes`, um Prêmio ganho por um Perfil da conta espera por você |
+| `surface` | `web` ou `store_app` (apps da Apple ou do Google, onde bloquear outros torcedores é obrigatório) |
+| `favoriteTeamId`, `favoritePersonId` | IDs Galaxie do time, piloto ou lutador favorito |
+
+## Faixas de idade
+
+| Faixa | O que o torcedor pode fazer |
+| --- | --- |
+| `under13` | Recebe token, mas toda rota social responde [`403 FAN_AGE_RESTRICTED`](/pt/errors/fan-age-restricted) |
+| `13` a `16_17` | Ler, reagir e dar palpites. Não pode escrever no chat, postar nem ganhar Prêmios |
+| `18plus` | Tudo, sujeito à política do país |
+
+Cada país tem a sua política (idade mínima, se exige consentimento do responsável, se menores podem ver
+publicidade). O `age_status` já a aplica: `blocked`, `needs_guardian`, `needs_verification`, `read_only` ou
+`can_write`. O embed reflete isso no atributo `fan-status` e dispara `galaxie:fan-status` no document quando
+muda, para o seu site abrir o fluxo certo.
+
+## Consentimento do responsável
+
+Onde o país exige, o adolescente precisa do consentimento do responsável legal antes de usar recursos sociais.
+Você pode coletá-lo na sua plataforma e mandar `guardian.status` no token, ou usar o fluxo hospedado pela
+Galaxie:
+
+1. O adolescente informa o e-mail do responsável (`POST /v1/fans/me/guardian-consent`). A Galaxie guarda só um
+   HMAC do e-mail e manda um link de uso único, válido por 7 dias.
+2. Na página do responsável, ele lê o pedido, declara ser o responsável legal e adulto, e escolhe o que
+   permitir: `read`, `predict`, `earnPoints` e `ranking`. Onde o país exige (Brasil), o responsável também passa
+   por uma estimativa facial de idade.
+3. O mesmo link revoga o consentimento depois, sem prazo. O torcedor também pode revogar
+   (`DELETE /v1/fans/me/guardian-consent`).
+
+O seu servidor lê a prova de cada consentimento e de cada recusa com
+`GET /v1/fans/{externalAccountId}/profiles/{externalProfileId}/guardian-consent`: a versão do texto, os
+recursos, como se confirmou que o responsável é adulto e a revogação. O e-mail do responsável nunca é devolvido.
+
+## Prova de idade
+
+Com o módulo `age_verification`, a Galaxie faz a verificação para você: `POST /v1/fans/me/age-verification`
+devolve a URL da tela de verificação (abra num iframe ou redirecione o torcedor). A idade é estimada pelo rosto,
+com prova de vida, e um documento só é pedido quando o resultado é incerto. A decisão vira a prova de idade do
+Perfil. Nenhuma imagem, documento ou data de nascimento é guardado. Cada verificação é cobrada da sua conta.
+
+## Apagar um Perfil
+
+Quando o torcedor pede a exclusão, chame `DELETE /v1/fans/{externalAccountId}/profiles/{externalProfileId}`
+do seu servidor. O Perfil é anonimizado, os tokens dele param de funcionar na hora e a exclusão é reaplicada
+depois de qualquer restauração de backup.
