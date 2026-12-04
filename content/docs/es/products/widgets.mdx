@@ -1,0 +1,170 @@
+---
+title: Widgets y Builder
+description: Componentes listos de marcadores, tablas, dónde ver y productos para el aficionado, configurados en el Builder e insertados con una línea de HTML o como componentes React.
+---
+
+Los widgets son componentes listos que dibujan los datos de Galaxie en tus páginas: marcadores, tablas,
+alineaciones, dónde ver y los productos para el aficionado. Configuras cada uno en el **Builder** del panel, sin
+código, y lo insertas con una clave publicable.
+
+## Arma un widget
+
+<Steps>
+<Step>
+
+### Elige el tipo
+
+En **Content › Builder**, elige un tipo de widget del catálogo de abajo. Los tipos que sirven a varios deportes
+piden el deporte.
+
+</Step>
+<Step>
+
+### Define las opciones
+
+Elige el partido, el equipo o la competición por defecto, qué mostrar (cada tipo tiene sus opciones `show…`),
+el idioma y el mercado. La vista previa se actualiza mientras avanzas.
+
+</Step>
+<Step>
+
+### Aplica tu tema
+
+El widget sigue el tema de tu marca (colores, fuentes, esquinas y densidad, en claro y oscuro) y puede cambiar
+solo lo que difiere. Los temas están en **Content › Themes**; [Cosmos AI](/products/cosmos-ai) puede proponer
+uno a partir de tu manual de marca o de tu sitio web.
+
+</Step>
+<Step>
+
+### Insértalo
+
+Copia el fragmento. Cada guardado sube la versión del widget, y los widgets insertados toman la nueva
+configuración solos.
+
+</Step>
+</Steps>
+
+## Insertar con HTML
+
+```html
+<script src="https://platform.galaxiesports.com/embed.js" async></script>
+<galaxie-widget widget="<id del widget>" key="gs_pk_live_…"></galaxie-widget>
+```
+
+El elemento lee la configuración que guardaste. Los atributos de la página reemplazan la entidad por defecto,
+así que un widget sirve a todas las páginas de partido o de equipo:
+
+| Atributo | Qué define |
+| --- | --- |
+| `event-id`, `team-id`, `competition-id`, `person-id` | El partido, el equipo, la competición o la persona de la página |
+| `locale`, `market` | Idioma y país de la página |
+| `fan-token` | Un token del aficionado fijo. Mejor usa `window.galaxieSports.getFanToken` ([sesión del aficionado](/products/fans)) |
+
+## Instalar como componentes React
+
+Cada widget también es un componente React que instalas en tu proyecto con la CLI de shadcn. El Builder muestra
+el comando exacto de cada widget. Envuelve los componentes en `GalaxieWidgetProvider` con tu clave publicable,
+el tema y el idioma.
+
+```tsx
+<GalaxieWidgetProvider
+  baseUrl="https://api.galaxiesports.com"
+  publishableKey="gs_pk_live_…"
+  theme={theme}
+  locale="es"
+>
+  <GalaxieMatchCard eventId="…" />
+</GalaxieWidgetProvider>
+```
+
+## Claves publicables
+
+Los widgets llaman a la API desde el navegador con una [clave publicable](/authentication), limitada a tus
+dominios. Una clave de sitio sirve a todos los widgets del sitio y también lleva el token del aficionado; una
+clave atada a un solo widget no puede usar funciones del aficionado
+([`403 PUBLISHABLE_KEY_NOT_ALLOWED`](/errors/publishable-key-not-allowed)).
+
+## Catálogo
+
+### Partidos
+
+| Widget | Tipo | Qué muestra | Necesita |
+| --- | --- | --- | --- |
+| Marcador del partido | `match_card` | Escudos, marcador, minuto en vivo, competición y horario local de un partido. | `eventId` |
+| Minuto a minuto | `match_timeline` | Goles, tarjetas, cambios, VAR y demás jugadas del partido, minuto a minuto, actualizándose solo durante el juego. | `eventId` |
+| Partidos del día | `live_list` | Partidos del día o solo los en vivo, por competición, actualizándose mientras se juega. | — |
+| Cintillo de marcadores | `score_ticker` | Marcadores en vivo corriendo en un cintillo en la parte inferior de la pantalla, para canales y apps de TV. | — |
+| Cuenta regresiva | `countdown` | Tiempo hasta que empiece el partido, con escudos, competición y dónde verlo. Al empezar, pasa a ser el marcador en vivo. | `eventId` |
+| Estadísticas del partido | `match_stats` | Estadísticas del partido en barras lado a lado: posesión, remates, córners, faltas y lo que traiga la API. | `eventId` |
+| Alineaciones | `lineups` | Los dos equipos dibujados en la cancha, con titulares, suplentes y entrenador, apenas se confirman. | `eventId` |
+| Historial | `head_to_head` | El historial entre los dos equipos del partido (victorias, empates) y los últimos enfrentamientos. | `eventId` |
+| Qué está en juego | `match_stakes` | La voz del hincha: qué necesita cada equipo, las etiquetas de la hinchada ("En la pelea por el título") y el grito de la tribuna. | `eventId` |
+| Contexto con IA | `ai_context` | El panorama antes del partido, la carrera o la pelea y el resumen después, escritos con IA a partir de los datos. | `eventId` |
+| Videos del partido | `related_videos` | Mejores momentos, goles, entrevistas y reacciones de canales oficiales y de la prensa, en el reproductor oficial. | `eventId` |
+| Pronóstico del partido | `match_prediction` | La probabilidad de cada resultado, quién debería ganar, la línea de goles y la comparación de los equipos, antes del partido. | `eventId` |
+| Cuotas del partido | `match_odds` | Las cuotas previas al partido en consenso entre las casas (promedio y máxima): resultado, doble oportunidad, goles y ambos marcan. | `eventId` |
+| Bajas | `sidelined` | Lesionados, sancionados y dudas de cada equipo antes del partido, con el motivo y la vuelta prevista. | — |
+| Dónde ver | `where_to_watch` | Dónde ver el partido en el país: TV abierta, canales pagos y "disponible también en", con el plan de cada operadora o streaming, los canales y los streamings incluidos. | `eventId`, `market` |
+| Grilla en tus canales | `channel_guide` | Lo que pasa hoy, hora por hora, en tus canales: cada partido con los canales de tu lista que lo transmiten. | `widgetId` |
+| Clásicos de la semana | `upcoming_derbies` | Los grandes clásicos de los próximos días, con fecha en el horario del lector, rivalidad, historial y dónde verlos. | — |
+
+### Competiciones y equipos
+
+| Widget | Tipo | Qué muestra | Necesita |
+| --- | --- | --- | --- |
+| Tabla de posiciones | `standings` | Tabla de la competición, por grupo, con la zona de clasificación destacada. | `competitionId` |
+| Llaves de eliminación | `bracket` | Las llaves de eliminación (octavos, cuartos, semifinal y final) con marcadores, ida y vuelta, global y penales. En los playoffs de básquet, béisbol, hockey y vóley, la serie con las victorias. | `competitionId` |
+| Goleadores y líderes | `competition_leaders` | Goleadores, líderes de asistencias o de tarjetas de la competición, con el escudo del equipo. | `competitionId` |
+| Galería de campeones | `champions_gallery` | Quién ganó cada edición del torneo, año a año, con el escudo, el subcampeón y el ranking de más títulos. | `competitionId` |
+| Ficha del equipo | `team_card` | Escudo, forma reciente (G/E/P), el próximo partido y las competiciones que disputa el equipo. | `teamId` |
+| Agenda del equipo | `team_schedule` | Los próximos partidos de un club, con horario local, y los últimos resultados con G/E/P. | `teamId` |
+| Estadísticas del equipo | `team_stats` | Los números del equipo en la temporada: partidos, victorias, goles, racha, local y visitante, goles por minuto, rachas y formaciones. | `teamId` |
+| Plantel del equipo | `team_squad` | Los jugadores del club por posición, con foto, número, edad y nacionalidad, y los entrenadores. | `teamId` |
+| Ficha del jugador | `player_profile` | Jugador con el club actual, los números de la temporada, los clubes, las temporadas, los títulos y los traspasos. | `personId` |
+| Altas y bajas del mercado | `transfer_market` | Fichajes y salidas recientes de un equipo o de una competición, con fecha, club de origen o destino y tipo. | — |
+
+### Automovilismo y combate
+
+| Widget | Tipo | Qué muestra | Necesita |
+| --- | --- | --- | --- |
+| Resultado de la carrera | `race_result` | Clasificación de una sesión de F1: posición, piloto, equipo, tiempo, salida y vuelta rápida. | `eventId` |
+| Fin de semana del GP | `race_weekend` | Prácticas, clasificación, sprint y carrera del GP, en el horario del lector, con el ganador de cada una. | `eventId` |
+| Calendario | `season_calendar` | Los GP de la temporada de F1 con los ganadores, o los próximos eventos de MMA con la pelea estelar. | `competitionId` |
+| Perfil del atleta | `athlete_profile` | Piloto de F1 con la temporada y la carrera, o peleador de MMA con su récord y sus últimas peleas. | `teamId` |
+| Cartelera | `fight_card` | Las peleas de un evento de MMA, de la cartelera principal a las preliminares, con cada resultado. | `eventId` |
+
+### Hípica
+
+| Widget | Tipo | Qué muestra | Necesita |
+| --- | --- | --- | --- |
+| Resultado de la prueba | `equestrian_results` | Clasificación de una prueba de salto: jinete, caballo, faltas y tiempo, como lo publicó la federación. | — |
+| Ranking de hípica | `equestrian_ranking` | Los jinetes en los rankings observados, con la bandera, el caballo y los puntos. | — |
+| Calendario de pruebas | `equestrian_calendar` | Las próximas pruebas de salto con el nivel (CSI5*, CSIO) y el lugar, o las últimas disputadas. | — |
+| Perfil del jinete | `rider_profile` | Jinete con el país, pruebas, victorias y podios, los caballos, el ranking y los últimos resultados. | — |
+| Perfil del caballo | `horse_profile` | Caballo con raza, edad y pelaje, el pedigrí, quién lo monta y los últimos resultados. | — |
+
+### Juegos Olímpicos y Panamericanos
+
+| Widget | Tipo | Qué muestra | Necesita |
+| --- | --- | --- | --- |
+| Medallero | `medal_table` | El medallero de los Juegos Olímpicos o Panamericanos, por oros o total, con el país destacado. | — |
+| País hoy en los Juegos | `country_today` | "Brasil hoy": las pruebas del país en el día, en el horario del lector, las que dan medalla y las medallas del día. | — |
+| Programación de los Juegos | `games_schedule` | Las pruebas del día en todos los deportes, con fase, lugar, la en vivo destacada y las que dan medalla. | — |
+| Atletas del país | `country_athletes` | Los atletas del país en la edición, los medallistas primero, con las medallas y las pruebas de cada uno. | — |
+| Historial de medallas | `medal_history` | Las medallas del país en cada Juego Olímpico y Panamericano, del más reciente hacia atrás, con la suma. | — |
+
+### Productos para el aficionado
+
+| Widget | Tipo | Qué muestra | Necesita |
+| --- | --- | --- | --- |
+| Chat en vivo | `live_chat` | La sala del partido: los hinchas conversan en vivo, con el partido dentro del chat y las reacciones. Leer no requiere iniciar sesión; escribir, la sesión del hincha. | `eventId` |
+| Comunidad | `community_feed` | La Comunidad del equipo, torneo, atleta o deporte de la página: el hincha se une, acepta los términos, lee el feed, publica, da me gusta, comenta y denuncia. El voluntario modera ahí mismo. Requiere la sesión del hincha. | — |
+| Logros y ranking | `fan_achievements` | La vitrina del hincha: logros ganados y bloqueados, el escalón de cada uno (Bronce a Legendario), cuánto falta para el siguiente, la rareza y el ranking del programa. Requiere la sesión del hincha. | — |
+| Álbum de cartas | `fan_cards` | El álbum del hincha: las cartas que tiene y las que faltan, por familia de logros, con cómo ganar cada una. Sin sorteo, compra ni intercambio. Requiere la sesión del hincha. | — |
+| Campañas y premios | `fan_campaigns` | Las campañas del programa con los premios, cuándo sale cada uno y el reglamento, y los premios que ganó el hincha, con el código cuando lo hay. Gratis, sin compra ni sorteo. Los premios son solo para mayores de 18. Requiere la sesión del hincha. | — |
+| Shopping | `shop_the_game` | Productos oficiales de los equipos del partido (o del equipo, torneo o atleta de la página) en las tiendas socias que elijas, con tu código de afiliado. | `widgetId` |
+
+Los productos para el aficionado requieren su módulo y la sesión del aficionado: ver
+[Chat en vivo](/products/live-chat), [Comunidades](/products/communities),
+[Gamificación](/products/gamification) y [Shop the Game](/products/shopping).

@@ -32,7 +32,7 @@ chat routes answer [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan).
 ### Set your room defaults
 
 In the dashboard, **Engagement › Live chat**, or with `PUT /v1/chat/config` from your server. Anything you do
-not set uses the Galaxie default.
+not set uses the values in the table below.
 
 </Step>
 <Step>
@@ -68,7 +68,7 @@ closes on its own, following your window.
 | Automatic polls (`autoPolls`) | On | "Who scores first?" before the match and the player of the match at the end |
 
 Messages are up to 280 characters, and a fan joining the room sees the latest 50. `null` in any field goes
-back to the Galaxie default. To change a single room (freeze it, reopen it, or set
+back to the default. To change a single room (freeze it, reopen it, or set
 its own slow mode and strictness), call `PATCH /v1/chat/rooms/{fixtureId}`.
 
 ## The widget

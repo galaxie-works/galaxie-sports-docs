@@ -1,0 +1,233 @@
+---
+title: Eventos de webhook
+description: Todo tópico que a Galaxie pode mandar ao seu webhook, o módulo que o libera, quando dispara e o que o corpo traz.
+---
+
+Cadastre uma URL HTTPS no painel (**Integrations › Webhooks**) e escolha os tópicos. Cada tópico só aparece
+quando o seu contrato tem o módulo dele. Assinatura, cabeçalhos, verificação e novas tentativas são iguais para
+todo tópico e estão explicados em [Tempo real](/realtime#webhooks).
+
+## Corpo
+
+**Tópicos de dados** (`event.*` e `where_to_watch.changed`) mandam o mesmo `RealtimeChange` do stream SSE: o
+tópico, o evento, os campos que mudaram e os novos valores. Leia a rota REST do evento para o estado completo.
+
+**Tópicos de engajamento** compartilham um envelope:
+
+```json
+{
+  "id": "1042",
+  "topic": "game.level.reached",
+  "occurred_at": "2026-11-29T23:58:10.000Z",
+  "data": {
+    "profile_id": "01a17500-0000-7000-8000-000000000001",
+    "program_country": "BR",
+    "level": 5,
+    "previous_level": 4,
+    "points": 2510,
+    "min_points": 2500,
+    "source_event": "01a17a10-0000-7000-8000-000000000001"
+  }
+}
+```
+
+Eles identificam o torcedor só pelo `profile_id` opaco (o mesmo do [token do torcedor](/products/fans)), nunca
+por e-mail, documento, telefone ou nome. Trate todo tópico como entregue pelo menos uma vez: descarte
+duplicatas pelo cabeçalho `idempotency-key`.
+
+## Tópicos
+
+| Tópico | Módulo | Quando |
+| --- | --- | --- |
+| `event.status_changed` | `core_data` | Status da partida |
+| `event.score_changed` | `core_data` | Placar |
+| `event.incident_added` | `core_data` | Lances |
+| `where_to_watch.changed` | `where_to_watch` | Onde assistir |
+| `event.context_published` | `live_intelligence` | Prévia e resumo (IA) |
+| `event.related_content_changed` | `related_content` | Vídeos relacionados |
+| `game.prediction.scored` | `gamification` | Palpite pontuado |
+| `game.prediction.reverted` | `gamification` | Palpite revertido |
+| `game.achievement.step_reached` | `gamification` | Degrau de Conquista alcançado |
+| `game.card.granted` | `gamification` | Carta concedida |
+| `game.collection.completed` | `gamification` | Coleção completa |
+| `game.level.reached` | `gamification` | Nível alcançado |
+| `game.prize.awarded` | `gamification` | Prêmio concedido |
+| `game.campaign.closed` | `gamification` | Campanha encerrada |
+
+## Dados da partida
+
+### `event.status_changed`
+
+O status do evento mudou (início, intervalo, fim, adiamento). O corpo é um `RealtimeChange`, igual ao do SSE.
+
+### `event.score_changed`
+
+O placar do evento mudou. O corpo é um `RealtimeChange`, igual ao do SSE.
+
+### `event.incident_added`
+
+Lances novos na linha do tempo do evento (gols, cartões, substituições). O corpo é um `RealtimeChange`, igual
+ao do SSE.
+
+## Onde assistir
+
+### `where_to_watch.changed`
+
+As opções de onde assistir do evento mudaram nos seus mercados. O corpo é um `RealtimeChange`, igual ao do SSE.
+
+## Live Intelligence
+
+### `event.context_published`
+
+Um texto de contexto do evento foi publicado. O corpo é um `RealtimeChange`, igual ao do SSE.
+
+## Conteúdo relacionado
+
+### `event.related_content_changed`
+
+Os vídeos relacionados ao evento mudaram. O corpo é um `RealtimeChange`, igual ao do SSE.
+
+## Gamificação
+
+Em todos os tópicos abaixo, `data.profile_id` é o ID opaco do Perfil do torcedor (o `profile_id` do token),
+nunca um e-mail ou documento, e `data.program_country` é o país do programa (ISO 3166-1 alfa-2).
+
+### `game.prediction.scored`
+
+A partida terminou e um Palpite recebeu os Pontos finais (zero se errou). Enviado uma vez por Palpite, depois
+da janela de correção do resultado.
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `data.profile_id` | string | Perfil do torcedor |
+| `data.program_country` | string | País do programa |
+| `data.event_id` | string | A partida |
+| `data.kind` | `exact_score`, `winner`, `quantity` | Tipo de palpite |
+| `data.points` | integer | Pontos ganhos |
+| `data.full_hit` | boolean | Acerto Perfeito |
+
+### `game.prediction.reverted`
+
+Durante a partida, um Palpite que estava certo deixou de estar (gol anulado pelo VAR, placar corrigido). A
+pontuação era provisória: nenhum Ponto é estornado.
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `data.profile_id` | string | Perfil do torcedor |
+| `data.program_country` | string | País do programa |
+| `data.event_id` | string | A partida |
+| `data.kind` | `exact_score`, `winner`, `quantity` | Tipo de palpite |
+
+### `game.achievement.step_reached`
+
+Um torcedor alcançou um Degrau de uma Conquista (da carreira ou da temporada). Com `completed`, foi o último
+Degrau. Use para entregar a recompensa que o seu programa liga àquele Degrau.
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `data.profile_id` | string | Perfil do torcedor |
+| `data.program_country` | string | País do programa |
+| `data.achievement_id` | string | ID estável da Conquista no catálogo (`predictions.correct`) |
+| `data.season` | string | `all` (carreira) ou o ano da temporada |
+| `data.step` | integer | O Degrau |
+| `data.completed` | boolean | Se foi o último Degrau |
+| `data.card_key` | string ou null | Carta concedida pelo Degrau |
+| `data.rule_version` | integer | Versão das regras do programa em vigor quando o fato foi contado. Sempre presente desde 2026-11-19 |
+| `data.source_event` | string | ID do fato real que disparou (o Palpite apurado, o jogo assistido), opaco e estável: o mesmo fato nunca dispara duas vezes |
+
+### `game.card.granted`
+
+Um torcedor ganhou uma Carta ao alcançar um Degrau de Conquista. A Carta é garantida por Degrau: sem sorteio,
+sem compra e sem troca. Enviado junto com o `game.achievement.step_reached` do mesmo Degrau.
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `data.profile_id` | string | Perfil do torcedor |
+| `data.program_country` | string | País do programa |
+| `data.card_key` | string | Chave estável da Carta no catálogo (`predictions.correct.1`) |
+| `data.achievement_id` | string | A Conquista |
+| `data.season` | string | `all` (carreira) ou o ano da temporada |
+| `data.step` | integer | O Degrau |
+| `data.rule_version` | integer | Versão das regras do programa em vigor quando o fato foi contado |
+| `data.source_event` | string | ID do fato real que disparou, opaco e estável: o mesmo fato nunca dispara duas vezes |
+
+### `game.collection.completed`
+
+Um torcedor completou uma Coleção de Cartas e liberou o cosmético dela (moldura, fundo ou título). Enviado uma
+vez por Coleção e Perfil. Uma Coleção com uma Carta cuja Conquista está desligada só completa quando ela volta.
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `data.profile_id` | string | Perfil do torcedor |
+| `data.program_country` | string | País do programa |
+| `data.collection_id` | string | ID estável da Coleção no Catálogo (`afl.comebacks`) |
+| `data.cards` | integer | Quantas Cartas a Coleção tem |
+| `data.unlock` | object | O cosmético que a Coleção liberou |
+| `data.unlock.kind` | `frame`, `background`, `title` | Tipo do cosmético |
+| `data.unlock.id` | string | ID do cosmético no Catálogo (`title.last_quarter_hero`) |
+| `data.rule_version` | integer | Versão das regras do programa em vigor quando a Carta que fechou foi ganha |
+| `data.source_event` | string | ID do fato real por trás da última Carta, opaco e estável: uma Coleção nunca completa duas vezes |
+
+### `game.level.reached`
+
+Os Pontos de um torcedor no programa passaram do mínimo de um Nível novo. O Nível vem do maior total de Pontos
+que o torcedor já teve: reverter um Palpite corrigido não tira o Nível, e o mesmo Nível nunca é avisado duas
+vezes. Use para entregar o que o seu programa liga ao Nível.
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `data.profile_id` | string | Perfil do torcedor |
+| `data.program_country` | string | País do programa |
+| `data.level` | integer | O Nível novo (1 é o inicial) |
+| `data.previous_level` | integer | O Nível anterior |
+| `data.points` | integer | Pontos do torcedor depois do crédito |
+| `data.min_points` | integer | Mínimo de Pontos do Nível novo |
+| `data.source_event` | string | ID do crédito de Pontos que levou ao Nível, opaco |
+
+### `game.prize.awarded`
+
+Uma conta ganhou um Prêmio numa Campanha (posição no Ranking, Nível ou Degrau de Conquista). Você entrega ao
+titular da conta, pelo seu próprio canal. Com `status` = `pending_client`, o titular não foi informado como
+adulto: resolva isso antes de entregar. Enviado uma vez por Prêmio concedido; titular menor de idade não gera
+aviso (o Prêmio do Ranking passa para o próximo da fila).
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `data.award_id` | string | A concessão |
+| `data.campaign_id` | string | A Campanha |
+| `data.prize_id` | string | O Prêmio |
+| `data.program_country` | string | País do programa |
+| `data.external_account_id` | string | ID da conta no seu sistema (o do token) |
+| `data.profile_id` | string | Perfil do torcedor |
+| `data.status` | `awarded`, `pending_client` | Situação da entrega |
+| `data.trigger` | `rank`, `level`, `achievement_step` | O que deu o Prêmio |
+| `data.position` | integer ou null | Posição no Ranking; `null` nos outros gatilhos |
+| `data.has_code` | boolean | Um código do lote foi ligado ao Prêmio (mostrado só a Perfis 18+) |
+
+### `game.campaign.closed`
+
+O período de uma Campanha terminou: o Ranking foi congelado e os Prêmios concedidos (cada um também sai em
+`game.prize.awarded`). A lista completa de ganhadores está no painel e na exportação.
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `data.campaign_id` | string | A Campanha |
+| `data.program_country` | string | País do programa |
+| `data.basis` | `ranking_month`, `ranking_year`, `achievements` | Base da Campanha |
+| `data.period` | string ou null | Período |
+| `data.awarded` | integer | Prêmios concedidos (inclusive os pendentes) |
+| `data.pending_client` | integer | Prêmios esperando por você |
+
+## Previstos
+
+Documentados, mas ainda não enviados. Eles não aparecem no painel.
+
+| Tópico | Módulo | O que vai significar |
+| --- | --- | --- |
+| `chat.room.opened` | `live_chat` | Uma sala do jogo abriu para os torcedores |
+| `community.campaign.closed` | `communities` | Não é emitido: a Campanha pertence ao módulo de Gamificação e sai como `game.campaign.closed` |
+| `game.achievement.level_reached` | `gamification` | Previsto com o termo antigo; não é emitido. Use `game.achievement.step_reached`, que traz o Degrau |
+| `game.points.expiring` | `gamification` | Não será emitido: os Pontos do programa não vencem (regra do programa). Fica no registro para você saber que não precisa tratar vencimento |
+| `shop.click.registered` | `shopping` | Um clique de saída para uma oferta foi registrado. Não identifica o torcedor |
+| `cosmos.balance.low` | `cosmos_ai` | O seu saldo de créditos da Cosmos AI ficou abaixo do alerta configurado |
+| `fan.profile.deleted` | `live_chat`, `communities`, `gamification`, `shopping`, `cosmos_ai` | O Perfil de um torcedor foi apagado (anonimizado). Apague o que você guarda associado a esse `profile_id` |

@@ -1,0 +1,146 @@
+---
+title: Chat en vivo
+description: La Match Room, la conversación en vivo de cada partido, con el partido dentro del chat, reacciones, encuestas y moderación.
+---
+
+La **Match Room** es el chat en vivo de un partido. Hay una sala por partido en tu cuenta, con las dos
+aficiones juntas. Goles, tarjetas, VAR y el pitazo final entran en la conversación como mensajes del partido, y
+los aficionados reaccionan en tiempo real. Módulo: `live_chat`.
+
+| Quién | Qué puede hacer |
+| --- | --- |
+| Visitantes sin sesión | Leer la sala, las reacciones y las encuestas |
+| Aficionados de 13 a 17 años | Leer, reaccionar y votar |
+| Aficionados de 18 años o más | Todo lo anterior, y escribir |
+
+Escribir y reaccionar requieren el [token del aficionado](/products/fans). Antes de su primer mensaje, el
+aficionado acepta las normas del chat (`GET /v1/chat/guidelines` y luego `POST /v1/chat/guidelines/accept`).
+
+## Cómo activarlo
+
+<Steps>
+<Step>
+
+### Contrata el módulo
+
+`live_chat` se contrata aparte, con un tramo según el pico de personas en una sala al mismo tiempo. Sin él, las
+rutas del chat responden [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan).
+
+</Step>
+<Step>
+
+### Define el estándar de tus salas
+
+En el panel, en **Engagement › Live chat**, o con `PUT /v1/chat/config` desde tu servidor. Lo que no definas
+usa los valores de la tabla de abajo.
+
+</Step>
+<Step>
+
+### Inserta el widget
+
+Crea un widget **Live chat** en el Builder y pega el fragmento en la página del partido. La sala abre y cierra
+sola, siguiendo tu ventana.
+
+</Step>
+</Steps>
+
+## Ciclo de vida de la sala
+
+| Estado | Significado |
+| --- | --- |
+| `scheduled` | Creada en el primer acceso, aún no abre |
+| `open` | Los aficionados pueden escribir |
+| `frozen` | Solo lectura hasta que tú o un moderador la reabran (las reacciones siguen contando) |
+| `read_only_peak` | Se superó tu tramo de pico: quien llega ahora puede leer, no escribir |
+| `closed` | Terminó la ventana después del pitazo final |
+
+## Configuración
+
+| Ajuste | Por defecto | Rango |
+| --- | --- | --- |
+| Abre antes del inicio (`openBeforeMinutes`) | 60 min | 0 a 1440 min |
+| Cierra después del pitazo final (`closeAfterMinutes`) | 30 min | 0 a 1440 min |
+| Modo lento (`slowModeSeconds`) | 3 s entre mensajes por aficionado | 0 a 600 s |
+| Rigor | `standard` | Reglas de moderación `standard` o `strict` |
+| Mensajes del partido (`eventKinds`) | Todos | `kickoff`, `goal`, `red_card`, `var`, `half_time`, `full_time`; una lista vacía los apaga |
+| Anti-flood (`floodMaxPerMinute`, `floodBlockSeconds`) | 10 mensajes en 60 s, luego 180 s bloqueado | 3 a 60 mensajes, 30 a 1800 s |
+| Encuestas automáticas (`autoPolls`) | Activadas | "¿Quién marca primero?" antes del partido y la figura del partido al final |
+
+Los mensajes tienen hasta 280 caracteres, y quien entra a la sala ve los 50 más recientes. `null` en cualquier
+campo vuelve al valor por defecto. Para cambiar una sola sala (congelarla, reabrirla o darle su propio modo
+lento y rigor), llama a `PATCH /v1/chat/rooms/{fixtureId}`.
+
+## El widget
+
+El widget `live_chat` solo necesita el partido (`eventId`). Opciones:
+
+| Opción | Qué hace |
+| --- | --- |
+| `height` | Altura del chat en la página |
+| `showGame` | Muestra los mensajes del partido (goles, tarjetas, VAR) dentro del chat |
+| `showReactions` | Muestra la barra de reacciones |
+| `showPolls` | Muestra las encuestas de la sala |
+| `inputPosition` | Dónde va el campo de mensaje |
+| `readOnly` | Sala de solo lectura en esta página, por ejemplo en una TV |
+| `showSponsor` | Muestra el patrocinio de la sala |
+
+```html
+<script src="https://platform.galaxiesports.com/embed.js" async></script>
+<galaxie-widget widget="<id del widget>" key="gs_pk_live_…" event-id="<id del partido>"></galaxie-widget>
+```
+
+## Mensajes, reacciones y encuestas
+
+- Los **mensajes** pasan por las reglas de moderación antes de entrar a la sala. Una sala congelada, cerrada o
+  que aún no abrió responde `409`. El modo lento y el anti-flood responden `429` con `Retry-After`.
+- Las **reacciones** son seis fijas: `fire`, `clap`, `shock`, `laugh`, `angry` y `ball`. Suman a un contador
+  (hasta 5 por segundo por aficionado) y salen agregadas una vez por segundo.
+- Las **encuestas** de la sala pueden ser automáticas o tuyas. El aficionado vota con
+  `POST /v1/polls/{pollId}/votes`.
+
+## Cómo leer la sala
+
+| Quién lee | Ruta | Por qué |
+| --- | --- | --- |
+| Lectores sin sesión y TVs | `GET /v1/chat/rooms/{fixtureId}/feed` | Respuesta pública en caché por 2 s, igual para todos. Escala sin límite de lectores |
+| Aficionados que escriben y moderadores | `GET /v1/chat/rooms/{fixtureId}/stream` (SSE) | Lotes de mensajes, reacciones y encuestas en tiempo real |
+| Primera carga | `GET /v1/chat/rooms/{fixtureId}` | Estado de la sala y los mensajes más recientes |
+
+El stream nunca envía un mensaje a la vez: envía un `chat.batch` por lote. Cuando la sala está muy llena, el
+lote trae `crowd: true` y una selección de unos 15 mensajes de autores variados; tu pantalla debe decir que
+muestra una selección. Reconecta con `Last-Event-ID` para recibir los lotes perdidos; si no se pueden empalmar,
+llega `chat.reset` y recargas la sala. En el navegador, abre el stream con un cliente SSE sobre `fetch` y la
+clave publicable en el encabezado: la clave nunca va en la URL.
+
+## Patrocinio
+
+Un patrocinador puede tomar la sala: un banner, un mensaje fijado y el color de la marca. Configúralo en
+**Engagement › Sponsors**, para una sala, una competición o todas tus salas (gana la más específica). El
+patrocinio respeta la edad y el país del aficionado: bebidas alcohólicas solo para mayores de 18, y publicidad a
+menores solo donde el país lo permite. Sin sesión, aplica la regla más estricta. Léelo con
+`GET /v1/chat/rooms/{fixtureId}/sponsor`, o `/sponsor/me` con el token del aficionado.
+
+## Moderación
+
+Cada mensaje pasa por reglas automáticas antes de aparecer, más estrictas en las salas `strict`. Los
+moderadores actúan en **Engagement › Live chat** (el moderador de una sala solo ve su sala) y en
+**Engagement › Moderation queue**, donde las denuncias y los mensajes retenidos esperan revisión.
+[Cosmos AI](/products/cosmos-ai) puede ayudar a clasificarlos. Los aficionados pueden denunciar un mensaje o un
+Perfil (`POST /v1/moderation/reports`) y bloquear a otros aficionados. Ver [Moderación](/products/moderation).
+
+## Rutas
+
+| Ruta | Clave |
+| --- | --- |
+| `GET /v1/chat/rooms/{fixtureId}` | Secreta o publicable |
+| `PATCH /v1/chat/rooms/{fixtureId}` | Secreta |
+| `GET /v1/chat/rooms/{fixtureId}/feed` | Secreta o publicable |
+| `GET /v1/chat/rooms/{fixtureId}/stream` | Secreta o publicable |
+| `POST /v1/chat/rooms/{fixtureId}/messages` | Token del aficionado, 18+ |
+| `POST /v1/chat/rooms/{fixtureId}/reactions` | Token del aficionado |
+| `GET /v1/chat/rooms/{fixtureId}/sponsor`, `/sponsor/me` | Publicable, o token del aficionado |
+| `GET /v1/chat/guidelines`, `POST /v1/chat/guidelines/accept` | Token del aficionado |
+| `GET /v1/chat/config`, `PUT /v1/chat/config` | Secreta |
+
+Los detalles de solicitud y respuesta, con ejemplos, están en la [referencia de la API](https://api.galaxiesports.com/docs).

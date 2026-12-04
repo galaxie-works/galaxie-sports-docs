@@ -1,0 +1,81 @@
+---
+title: Moderación
+description: Cómo se mantiene seguro el contenido de los aficionados en el Chat en vivo y las Comunidades, con denuncias, sanciones, apelaciones y el informe mensual de transparencia.
+---
+
+La moderación es común a todos los productos del aficionado: las mismas reglas, cola y sanciones valen para la
+[Match Room](/products/live-chat) y para las [Comunidades](/products/communities). Viene incluida con esos
+módulos; [Cosmos AI](/products/cosmos-ai) puede ayudar, pero no es obligatoria.
+
+## Cómo se revisa el contenido
+
+1. **Primero las reglas.** Todo texto de aficionado (mensaje, post, comentario, opción de encuesta, apodo,
+   nombre de Comunidad) pasa por reglas siempre activas y sin costo. Los enlaces fuera de la lista permitida,
+   los datos personales y las menciones de apuestas no se publican, y el autor recibe un aviso corto con el
+   motivo, sin sanción. El abuso (odio, amenazas, acoso, contenido sexual) desaparece para todos los demás
+   mientras el autor aún lo ve. Galaxie mantiene las listas base por idioma y país; tú puedes sumar términos y
+   dominios permitidos.
+2. **Denuncias.** Los aficionados denuncian un mensaje, comentario, post, Perfil, nombre de Comunidad o
+   comportamiento. El mismo aficionado denunciando otra vez no cuenta dos veces, y las denuncias de aficionados
+   distintos ocultan el contenido hasta que alguien lo revise.
+3. **La cola.** El contenido marcado y denunciado espera en **Engagement › Moderation queue**, donde tus
+   moderadores deciden. Con Cosmos activada, puede clasificar y actuar dentro de la autonomía que permitas.
+4. **Voluntarios.** En las Comunidades, los aficionados que nombras moderadores voluntarios pueden ocultar posts
+   y comentarios y silenciar a un miembro por hasta 60 minutos. Cualquier cosa más larga va a la cola.
+
+## Sanciones
+
+| Sanción | Efecto |
+| --- | --- |
+| Advertencia | Un aviso al aficionado, registrado en el Perfil |
+| Silencio | No puede escribir durante un período |
+| Suspensión | No puede participar durante un período |
+| Expulsión | Retirado de una Comunidad |
+| Baneo | Ya no puede participar |
+
+Suspender y banear siempre requieren una persona; Cosmos solo los marca. El aficionado ve sus sanciones y
+apelaciones con `GET /v1/fans/me/sanctions`.
+
+## Apelaciones
+
+Cada sanción admite una apelación (`POST /v1/fans/me/sanctions/{sanctionId}/appeals`), juzgada por alguien
+distinto de quien la aplicó. Cuando la decisión vino de Cosmos, cabe una segunda apelación, que va a una
+persona, o a Galaxie cuando no tienes quien la juzgue.
+
+## Bloqueo
+
+Un aficionado puede bloquear otro Perfil (`PUT /v1/fans/me/blocks/{profileId}`). El bloqueo funciona en los dos
+sentidos: ninguno ve al otro. En apps de tienda (`surface: "store_app"` en el
+[token del aficionado](/products/fans)), el bloqueo es obligatorio, como exigen las reglas de Apple y Google.
+
+## Panel
+
+| Pestaña | Qué muestra |
+| --- | --- |
+| Cola | Contenido marcado y denunciado esperando una decisión, con filtro por módulo |
+| Historial | Decisiones pasadas, para quien audita la moderación |
+| Transparencia | El informe mensual |
+| Salud | Cómo van tus salas y Comunidades a lo largo del tiempo |
+
+El moderador de una sala solo ve su propia sala. Tus roles deciden quién modera, quién audita y quién lee el
+informe.
+
+## Informe de transparencia
+
+Cada mes, el panel reúne los números de tu moderación: casos por origen y módulo, motivos, decisiones y cuánto
+tardaron, sanciones, denuncias y apelaciones. Solo tiene números: ningún texto, Perfil o dirección IP sale de
+él. Los últimos 12 meses están disponibles, en la zona horaria de tu panel.
+
+## Rutas
+
+| Ruta | Quién |
+| --- | --- |
+| `POST /v1/moderation/reports` | Token del aficionado. Más de 20 denuncias por hora: `429` |
+| `GET /v1/fans/me/sanctions` | Token del aficionado |
+| `POST /v1/fans/me/sanctions/{sanctionId}/appeals` | Token del aficionado |
+| `GET /v1/fans/me/blocks`, `PUT` y `DELETE /v1/fans/me/blocks/{profileId}` | Token del aficionado |
+| `GET /v1/communities/{communityId}/moderation/me` | Token del aficionado: qué puede moderar ahí un voluntario |
+| `POST /v1/posts/{postId}/hide`, `POST /v1/comments/{commentId}/hide` | Token del aficionado, moderador voluntario |
+| `POST /v1/communities/{communityId}/members/{profileId}/mute` | Token del aficionado, moderador voluntario |
+
+Los detalles de solicitud y respuesta, con ejemplos, están en la [referencia de la API](https://api.galaxiesports.com/docs).

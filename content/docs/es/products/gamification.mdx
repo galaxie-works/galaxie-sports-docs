@@ -1,0 +1,116 @@
+---
+title: Gamificación
+description: Pronósticos, Puntos, Niveles, Logros, Cartas, Ranking, Campañas y Premios, siempre gratis y nunca por azar.
+---
+
+La gamificación premia lo que el aficionado ya hace: seguir partidos, pronosticar resultados, votar, responder
+trivias. Módulo: `gamification`.
+
+<Callout title="Gratis, ganado, nunca por azar">
+Nada en el programa se vende ni se sortea. Pronosticar siempre es gratis, ningún Logro ni Carta viene de una
+compra, no hay intercambio, y los Premios van a los aficionados mejor ubicados, nunca a un sorteo.
+</Callout>
+
+## El programa
+
+Cada cliente tiene un programa por país. Los Puntos, los Niveles y el Ranking se cuentan por cliente y país
+(`program_country`), y el país del aficionado viene del [token del aficionado](/products/fans).
+
+| Pieza | Qué es |
+| --- | --- |
+| Pronósticos | Marcador exacto, ganador y cantidad (por ejemplo, total de goles) de cada partido, hasta el cierre |
+| Puntos | Se ganan con pronósticos, Logros, asistencia a partidos en vivo, encuestas y trivias. Solo suben y definen el Nivel y el Ranking |
+| Niveles | Del 1 al 10. Los Niveles más altos desbloquean cosméticos y más espacios en la vitrina (3 en el Nivel 1, hasta 9 en el Nivel 10) |
+| Logros | Metas como seguir los partidos de tu equipo, con Escalones de Bronce a Legendario y una rareza (común, especial, rara, histórica, legendaria) |
+| Cartas | Una Carta garantizada por Escalón de Logro. Completar una Colección desbloquea un cosmético una vez |
+| Cosméticos | Marcos, fondos y títulos para el Perfil, todos ganados |
+| Ranking | Mensual y anual, por país, según los Puntos finales. Desempate: más aciertos Perfectos, luego quien llegó primero al total |
+| Campañas y Premios | Tus campañas con Premios para el Ranking, un Nivel o un Escalón de Logro |
+
+## Reglas de edad
+
+| Franja | Gamificación |
+| --- | --- |
+| `under13` | Sin acceso |
+| 13 a 17 | Pronósticos, Puntos, Logros, Cartas y el Ranking, donde la política del país lo permite |
+| 18 o más | Todo, incluidos los Premios |
+
+El Perfil suma puntos, y el titular de la cuenta recibe el Premio. Un Premio para un Perfil cuyo titular no está
+confirmado como adulto (`holderAdult` distinto de `yes`) te espera antes de la entrega.
+
+## Asistencia
+
+Un aficionado que mantiene un partido en vivo en pantalla envía `POST /v1/fans/me/presence` cada 30 segundos,
+con la pestaña visible. De vez en cuando la app pide un toque. Un partido cuenta como visto con asistencia en
+dos tercios del juego, y la asistencia cuenta desde la primera señal: abrir después de un gol no gana ese gol.
+
+## Cómo activarlo
+
+<Steps>
+<Step>
+
+### Contrata el módulo y los países del programa
+
+Con `gamification` en tu contrato, abre **Engagement › Gamification** en el panel y configura un programa para
+cada país donde tienes aficionados.
+
+</Step>
+<Step>
+
+### Elige los Logros
+
+Los Logros vienen del Catálogo de Galaxie. Apaga los que no encajan con tu público: salen del catálogo y de la
+vitrina del aficionado.
+
+</Step>
+<Step>
+
+### Crea Campañas
+
+Una Campaña tiene fechas (en la zona horaria del país del programa), una base (Ranking mensual, Ranking anual o
+Logros), Premios (físico, cupón, entrada, experiencia o insignia) y bases oficiales en `pt`, `es` y `en`.
+
+</Step>
+<Step>
+
+### Inserta los widgets
+
+Agrega la vitrina, el álbum y las campañas a tu sitio con el Builder.
+
+</Step>
+</Steps>
+
+## Widgets
+
+| Widget | Qué muestra | Opciones |
+| --- | --- | --- |
+| `fan_achievements` | La vitrina: Logros ganados y bloqueados, cada Escalón, el progreso al siguiente, la rareza y el Ranking | `view`, `sport`, `showLocked`, `rankingPeriod`, `rankingSize` |
+| `fan_cards` | El álbum: Cartas que tiene y que faltan, por familia de Logros, con cómo ganar cada una | `sport`, `show` |
+| `fan_campaigns` | Campañas con Premios, bases y los Premios que ganó el aficionado, con el código cuando lo hay | `view`, `showClosed` |
+
+Los tres requieren la sesión del aficionado.
+
+## Rutas del aficionado
+
+| Ruta | Notas |
+| --- | --- |
+| `GET /v1/predictions/open`, `PUT /v1/predictions/{eventId}` | Los pronósticos abiertos del partido, y guardarlos hasta el cierre |
+| `GET /v1/rankings/{period}`, `/me` | Ranking de un mes (`YYYY-MM`) o un año, y la posición del aficionado |
+| `GET /v1/achievements`, `GET /v1/fans/me/achievements` | El catálogo del programa y el progreso del aficionado |
+| `GET /v1/achievements/{achievementId}/earners` | Quién lo ganó (solo adultos que lo hicieron visible) |
+| `GET /v1/fans/me/cards`, `/collections`, `/cosmetics` | Cartas, Colecciones y el armario de cosméticos |
+| `PUT /v1/fans/me/profile/cosmetics`, `/showcase` | Equipar cosméticos y ordenar la vitrina |
+| `GET /v1/fans/profiles/{profileId}` | El Perfil público de otro aficionado (los Perfiles de menores quedan ocultos) |
+| `GET /v1/campaigns`, `/campaigns/{campaignId}/regulation` | Campañas y sus bases |
+| `GET /v1/fans/me/prizes` | Los Premios de la cuenta |
+| `GET /v1/fans/me/wallet`, `/wallet/ledger` | Puntos y el extracto |
+
+## Rutas del servidor
+
+Para tus propias apps, sin los widgets, llama con la clave secreta:
+
+- `GET /v1/fans/{externalAccountId}/profiles/{externalProfileId}/game`: Puntos, Nivel, Logros y Cartas de un
+  Perfil, por tus propios IDs.
+- `GET /v1/game/rankings/{period}`: el mismo Ranking que ven los aficionados, para un país del programa.
+
+Los detalles de solicitud y respuesta, con ejemplos, están en la [referencia de la API](https://api.galaxiesports.com/docs).
