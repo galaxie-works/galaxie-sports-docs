@@ -1,0 +1,76 @@
+---
+title: Apps nativos e de TV
+description: Busque os dados pelo seu servidor com a chave secreta e entregue ao seu app.
+---
+
+A chave publicável só funciona nas origens de site que você cadastra, então um app nativo ou de TV, que não
+manda `Origin`, recebe [`403 ORIGIN_NOT_ALLOWED`](/errors/origin-not-allowed). A chave secreta também nunca
+pode ir dentro do app: qualquer pessoa a tira do pacote.
+
+O caminho para apps é o seu servidor. O seu backend chama a Galaxie com a chave secreta e repassa a resposta ao
+app, do mesmo jeito que você já entrega o resto do conteúdo dele.
+
+```text
+App (celular ou TV)  →  seu backend (/api/galaxie/*)  →  api.galaxiesports.com (x-galaxie-key)
+```
+
+## Exemplo de proxy
+
+Um handler com `Request` e `Response` padrão, que roda como route handler do Next.js, Cloudflare Worker ou
+qualquer runtime com `fetch`. Ele só repassa leituras, só para os caminhos que você libera, e a chave fica no
+servidor.
+
+```ts
+const GALAXIE = 'https://api.galaxiesports.com';
+const ALLOWED = [/^\/v1\/events(\/|$)/, /^\/v1\/competitions(\/|$)/, /^\/v1\/teams(\/|$)/];
+
+export async function GET(request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/^\/api\/galaxie/, '');
+  if (!ALLOWED.some((re) => re.test(path))) return new Response('Not found', { status: 404 });
+
+  const upstream = await fetch(`${GALAXIE}${path}${url.search}`, {
+    headers: {
+      'x-galaxie-key': process.env.GALAXIE_KEY!, // chave secreta, só no servidor
+      'accept-language': request.headers.get('accept-language') ?? 'pt-BR',
+      ...(request.headers.get('if-none-match')
+        ? { 'if-none-match': request.headers.get('if-none-match')! }
+        : {}),
+    },
+  });
+
+  // repassa corpo, status e headers de cache; nunca a chave
+  const headers = new Headers();
+  for (const h of ['content-type', 'cache-control', 'etag']) {
+    const v = upstream.headers.get(h);
+    if (v) headers.set(h, v);
+  }
+  return new Response(upstream.body, { status: upstream.status, headers });
+}
+```
+
+Ajuste `ALLOWED` às rotas que o seu app usa (veja a [referência da API](https://api.galaxiesports.com/docs)).
+
+## Boas práticas
+
+- **Faça cache do seu lado.** As respostas trazem `Cache-Control` e `ETag`; mande `If-None-Match` e receba `304`
+  sem corpo. Um cache compartilhado (CDN ou memória) na frente do proxy absorve o pico de um jogo grande: milhares
+  de pessoas no app viram poucas chamadas à Galaxie.
+- **Proteja o proxy como qualquer API sua.** Só `GET`, só os caminhos liberados, o seu limite de requisições e,
+  se o conteúdo for para quem está logado, a sessão do seu app.
+- **Guarde a chave secreta num cofre de segredos** e gire com
+  [`POST /v1/account/keys/rotate`](/authentication#rotação-sem-queda). Use uma chave `gs_test_` enquanto
+  desenvolve.
+- **Repasse os erros.** Mantenha o status e o corpo do erro, para o app mostrar a mensagem certa ([erros](/errors)).
+
+## Widgets no app
+
+Os widgets da Galaxie aceitam `baseUrl`. Aponte para o seu proxy e deixe a chave publicável vazia: o widget chama
+o seu backend, que acrescenta a chave secreta.
+
+```tsx
+<GalaxieMatchCard baseUrl="https://seu-backend.example.com/api/galaxie" eventId={eventId} />
+```
+
+Numa WebView de app de celular ou de TV, abra uma página do seu site que tenha os widgets; essa página tem origem
+e pode usar também uma chave publicável cadastrada para ela.

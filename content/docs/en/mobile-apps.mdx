@@ -1,0 +1,76 @@
+---
+title: Native and TV apps
+description: Fetch data through your own server with the secret key and hand it to your app.
+---
+
+A publishable key only works from the website origins you register, so a native app or a TV app, which sends
+no `Origin`, gets [`403 ORIGIN_NOT_ALLOWED`](/errors/origin-not-allowed). The secret key can never ship inside
+an app either: anyone can pull it out of the package.
+
+The path for apps is your own server. Your backend calls Galaxie with the secret key and passes the response to
+your app, the same way you already serve the rest of its content.
+
+```text
+App (phone or TV)  →  your backend (/api/galaxie/*)  →  api.galaxiesports.com (x-galaxie-key)
+```
+
+## Proxy example
+
+A handler built on the standard `Request` and `Response`, which runs as a Next.js route handler, a Cloudflare
+Worker or any runtime with `fetch`. It only forwards reads, only to the paths you allow, and keeps the key on the
+server.
+
+```ts
+const GALAXIE = 'https://api.galaxiesports.com';
+const ALLOWED = [/^\/v1\/events(\/|$)/, /^\/v1\/competitions(\/|$)/, /^\/v1\/teams(\/|$)/];
+
+export async function GET(request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/^\/api\/galaxie/, '');
+  if (!ALLOWED.some((re) => re.test(path))) return new Response('Not found', { status: 404 });
+
+  const upstream = await fetch(`${GALAXIE}${path}${url.search}`, {
+    headers: {
+      'x-galaxie-key': process.env.GALAXIE_KEY!, // secret key, server only
+      'accept-language': request.headers.get('accept-language') ?? 'en',
+      ...(request.headers.get('if-none-match')
+        ? { 'if-none-match': request.headers.get('if-none-match')! }
+        : {}),
+    },
+  });
+
+  // pass the body, status and cache headers through; never the key
+  const headers = new Headers();
+  for (const h of ['content-type', 'cache-control', 'etag']) {
+    const v = upstream.headers.get(h);
+    if (v) headers.set(h, v);
+  }
+  return new Response(upstream.body, { status: upstream.status, headers });
+}
+```
+
+Adjust `ALLOWED` to the routes your app actually uses (see the [API reference](https://api.galaxiesports.com/docs)).
+
+## Good practices
+
+- **Cache on your side.** Responses carry `Cache-Control` and `ETag`; send `If-None-Match` and you get `304`
+  without a body. A shared cache (CDN or memory) in front of the proxy absorbs the peak of a big match, so
+  thousands of app users become a handful of calls to Galaxie.
+- **Protect the proxy like any API of yours.** Only `GET`, only the paths you allow, your own rate limit and,
+  if the content is for signed-in users, your own app session.
+- **Keep the secret key in a secret store** and rotate it with
+  [`POST /v1/account/keys/rotate`](/authentication#zero-downtime-rotation). Use a `gs_test_` key while you build.
+- **Watch the errors.** Pass the status and the error body through, so your app can show the right message
+  ([errors](/errors)).
+
+## Widgets in the app
+
+The Galaxie widgets take a `baseUrl`. Point it at your proxy and leave the publishable key empty: the widget
+calls your backend, which adds the secret key.
+
+```tsx
+<GalaxieMatchCard baseUrl="https://your-backend.example.com/api/galaxie" eventId={eventId} />
+```
+
+For a WebView in a phone or TV app, load a page from your own site that embeds the widgets; that page has an
+origin, so it can also use a publishable key registered for it.
