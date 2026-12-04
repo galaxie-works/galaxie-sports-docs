@@ -13,7 +13,7 @@ los aficionados reaccionan en tiempo real. Módulo: `live_chat`.
 | Aficionados de 13 a 17 años | Leer, reaccionar y votar |
 | Aficionados de 18 años o más | Todo lo anterior, y escribir |
 
-Escribir y reaccionar requieren el [token del aficionado](/products/fans). Antes de su primer mensaje, el
+Escribir y reaccionar requieren el [token del aficionado](/es/products/fans). Antes de su primer mensaje, el
 aficionado acepta las normas del chat (`GET /v1/chat/guidelines` y luego `POST /v1/chat/guidelines/accept`).
 
 ## Cómo activarlo
@@ -24,7 +24,7 @@ aficionado acepta las normas del chat (`GET /v1/chat/guidelines` y luego `POST /
 ### Contrata el módulo
 
 `live_chat` se contrata aparte, con un tramo según el pico de personas en una sala al mismo tiempo. Sin él, las
-rutas del chat responden [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan).
+rutas del chat responden [`403 MODULE_NOT_IN_PLAN`](/es/errors/module-not-in-plan).
 
 </Step>
 <Step>
@@ -126,8 +126,8 @@ menores solo donde el país lo permite. Sin sesión, aplica la regla más estric
 Cada mensaje pasa por reglas automáticas antes de aparecer, más estrictas en las salas `strict`. Los
 moderadores actúan en **Engagement › Live chat** (el moderador de una sala solo ve su sala) y en
 **Engagement › Moderation queue**, donde las denuncias y los mensajes retenidos esperan revisión.
-[Cosmos AI](/products/cosmos-ai) puede ayudar a clasificarlos. Los aficionados pueden denunciar un mensaje o un
-Perfil (`POST /v1/moderation/reports`) y bloquear a otros aficionados. Ver [Moderación](/products/moderation).
+[Cosmos AI](/es/products/cosmos-ai) puede ayudar a clasificarlos. Los aficionados pueden denunciar un mensaje o un
+Perfil (`POST /v1/moderation/reports`) y bloquear a otros aficionados. Ver [Moderación](/es/products/moderation).
 
 ## Rutas
 

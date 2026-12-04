@@ -13,7 +13,7 @@ em tempo real. Módulo: `live_chat`.
 | Torcedores de 13 a 17 anos | Ler, reagir e votar |
 | Torcedores com 18 anos ou mais | Tudo acima, e escrever |
 
-Escrever e reagir exigem o [token do torcedor](/products/fans). Antes da primeira mensagem, o torcedor aceita
+Escrever e reagir exigem o [token do torcedor](/pt/products/fans). Antes da primeira mensagem, o torcedor aceita
 as regras do chat (`GET /v1/chat/guidelines` e depois `POST /v1/chat/guidelines/accept`).
 
 ## Como ligar
@@ -24,7 +24,7 @@ as regras do chat (`GET /v1/chat/guidelines` e depois `POST /v1/chat/guidelines/
 ### Contrate o módulo
 
 O `live_chat` é contratado à parte, com uma faixa pelo pico de pessoas numa sala ao mesmo tempo. Sem ele, as
-rotas do chat respondem [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan).
+rotas do chat respondem [`403 MODULE_NOT_IN_PLAN`](/pt/errors/module-not-in-plan).
 
 </Step>
 <Step>
@@ -125,8 +125,8 @@ publicidade para menores só onde o país permite. Sem login, vale a regra mais 
 Toda mensagem passa por regras automáticas antes de aparecer, mais rígidas nas salas `strict`. Os moderadores
 agem em **Engagement › Live chat** (o moderador de uma sala só vê a sala dele) e em
 **Engagement › Moderation queue**, onde denúncias e mensagens retidas esperam revisão. A
-[Cosmos AI](/products/cosmos-ai) pode ajudar na triagem. O torcedor pode denunciar uma mensagem ou um Perfil
-(`POST /v1/moderation/reports`) e bloquear outros torcedores. Veja [Moderação](/products/moderation).
+[Cosmos AI](/pt/products/cosmos-ai) pode ajudar na triagem. O torcedor pode denunciar uma mensagem ou um Perfil
+(`POST /v1/moderation/reports`) e bloquear outros torcedores. Veja [Moderação](/pt/products/moderation).
 
 ## Rotas
 

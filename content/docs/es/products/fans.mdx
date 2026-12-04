@@ -97,7 +97,7 @@ mismo `window.galaxieSports.getFanToken` antes de que cargue la página y pide e
 `surface: "store_app"`.
 
 El apodo pasa por las mismas reglas de texto que los mensajes del chat. Un apodo que las incumple rechaza el
-token con [`400 INVALID_PARAMS`](/errors/invalid-params) y `errors[0].path = "nickname"`, con un aviso corto
+token con [`400 INVALID_PARAMS`](/es/errors/invalid-params) y `errors[0].path = "nickname"`, con un aviso corto
 para mostrar al aficionado.
 
 ## Qué va en el token
@@ -118,7 +118,7 @@ para mostrar al aficionado.
 
 | Franja | Qué puede hacer el aficionado |
 | --- | --- |
-| `under13` | Recibe un token, pero toda ruta social responde [`403 FAN_AGE_RESTRICTED`](/errors/fan-age-restricted) |
+| `under13` | Recibe un token, pero toda ruta social responde [`403 FAN_AGE_RESTRICTED`](/es/errors/fan-age-restricted) |
 | `13` a `16_17` | Leer, reaccionar y hacer pronósticos. No puede escribir en el chat, publicar ni ganar Premios |
 | `18plus` | Todo, según la política del país |
 

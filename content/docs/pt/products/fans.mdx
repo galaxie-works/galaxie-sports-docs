@@ -94,7 +94,7 @@ Em React, passe `getFanToken` e `onFanSignIn` ao `GalaxieWidgetProvider`, envolv
 `window.galaxieSports.getFanToken` antes de a página carregar e peça o token com `surface: "store_app"`.
 
 O apelido passa pelas mesmas regras de texto das mensagens do chat. Um apelido que as viola recusa o token com
-[`400 INVALID_PARAMS`](/errors/invalid-params) e `errors[0].path = "nickname"`, com um aviso curto para mostrar
+[`400 INVALID_PARAMS`](/pt/errors/invalid-params) e `errors[0].path = "nickname"`, com um aviso curto para mostrar
 ao torcedor.
 
 ## O que vai no token
@@ -115,7 +115,7 @@ ao torcedor.
 
 | Faixa | O que o torcedor pode fazer |
 | --- | --- |
-| `under13` | Recebe token, mas toda rota social responde [`403 FAN_AGE_RESTRICTED`](/errors/fan-age-restricted) |
+| `under13` | Recebe token, mas toda rota social responde [`403 FAN_AGE_RESTRICTED`](/pt/errors/fan-age-restricted) |
 | `13` a `16_17` | Ler, reagir e dar palpites. Não pode escrever no chat, postar nem ganhar Prêmios |
 | `18plus` | Tudo, sujeito à política do país |
 

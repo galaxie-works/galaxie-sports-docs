@@ -5,7 +5,7 @@ description: Todo tópico que a Galaxie pode mandar ao seu webhook, o módulo qu
 
 Cadastre uma URL HTTPS no painel (**Integrations › Webhooks**) e escolha os tópicos. Cada tópico só aparece
 quando o seu contrato tem o módulo dele. Assinatura, cabeçalhos, verificação e novas tentativas são iguais para
-todo tópico e estão explicados em [Tempo real](/realtime#webhooks).
+todo tópico e estão explicados em [Tempo real](/pt/realtime#webhooks).
 
 ## Corpo
 
@@ -31,7 +31,7 @@ tópico, o evento, os campos que mudaram e os novos valores. Leia a rota REST do
 }
 ```
 
-Eles identificam o torcedor só pelo `profile_id` opaco (o mesmo do [token do torcedor](/products/fans)), nunca
+Eles identificam o torcedor só pelo `profile_id` opaco (o mesmo do [token do torcedor](/pt/products/fans)), nunca
 por e-mail, documento, telefone ou nome. Trate todo tópico como entregue pelo menos uma vez: descarte
 duplicatas pelo cabeçalho `idempotency-key`.
 
