@@ -1,0 +1,27 @@
+# Site de docs (galaxie-works/galaxie-sports-docs, épico galaxie-works/galaxie-sports#1483): projeto próprio, fora do
+# deploy do monorepo (CI/CD separado). Traefik (rede host) acha o contêiner pelos rótulos; o certificado vem do
+# resolvedor letsencrypt, como o da API e o da plataforma. DOCS_SSO_SECRET é o MESMO do /docker/galaxie-sports/.env.
+name: galaxie-docs
+services:
+  docs:
+    image: ghcr.io/galaxie-works/galaxie-sports-docs:${TAG_DOCS:-main}
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      DOCS_DOMAIN: ${DOCS_DOMAIN:-docs.galaxiesports.com}
+      CONSOLE_URL: ${CONSOLE_URL:-https://platform.galaxiesports.com}
+      DOCS_SSO_SECRET: ${DOCS_SSO_SECRET:?defina DOCS_SSO_SECRET (o mesmo de /docker/galaxie-sports/.env)}
+    expose:
+      - '3000'
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.gsports-docs.rule=Host(`${DOCS_DOMAIN:-docs.galaxiesports.com}`)
+      - traefik.http.routers.gsports-docs.entrypoints=websecure
+      - traefik.http.routers.gsports-docs.tls.certresolver=letsencrypt
+      - traefik.http.routers.gsports-docs.service=gsports-docs
+      - traefik.http.services.gsports-docs.loadbalancer.server.port=3000
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'

@@ -22,6 +22,30 @@ Todo o site (inclusive busca e /errors) exige a sessão da Galaxie Sports. Sem s
 fica num cookie assinado de 12 h. Variáveis em `.env.example`; `DOCS_SSO_SECRET` é o mesmo do console
 (galaxie-works/galaxie-sports#1486).
 
+## Publicação (VPS)
+
+No ar em **https://docs.galaxiesports.com** desde 03/12/2026, num projeto Compose próprio na VPS de produção,
+fora do deploy do monorepo:
+
+- **Imagem:** o workflow `Imagem` publica `ghcr.io/galaxie-works/galaxie-sports-docs:<sha>` e `:main` a cada push na `main`.
+- **VPS:** `/docker/galaxie-docs/` com o `compose.yml` de [`deploy/compose.yml`](deploy/compose.yml) e um `.env` (modelo em
+  [`deploy/env.example`](deploy/env.example)). O `DOCS_SSO_SECRET` é o mesmo do `/docker/galaxie-sports/.env`: trocou lá,
+  troque aqui e recrie o contêiner.
+- **Rota:** o Traefik da VPS acha o contêiner pelos rótulos (`Host(DOCS_DOMAIN)`, certificado do resolvedor `letsencrypt`).
+- **DNS:** registro `A docs` → IP da VPS, com proxy da Cloudflare, igual a `api` e `platform`.
+- **Atualizar (até o CD da issue #2):** na VPS, com um login temporário no GHCR:
+
+  ```bash
+  cd /docker/galaxie-docs
+  export DOCKER_CONFIG=$(mktemp -d)   # o login não fica gravado na VPS
+  docker login ghcr.io -u <usuário> --password-stdin   # cole um token com read:packages (ex.: gh auth token na sua máquina)
+  docker compose pull docs && docker compose up -d docs
+  rm -rf "$DOCKER_CONFIG"
+  ```
+
+- **Conferir:** `curl https://docs.galaxiesports.com/healthz` responde `ok`; sem sessão, `/` leva a
+  `https://platform.galaxiesports.com/docs-handoff`.
+
 ## Onde fica cada coisa
 
 | Caminho | O quê |
