@@ -1,4 +1,14 @@
 {
   "title": "Products",
-  "pages": ["index", "fans", "live-chat", "communities", "gamification", "shopping", "cosmos-ai"]
+  "pages": [
+    "index",
+    "widgets",
+    "fans",
+    "live-chat",
+    "communities",
+    "gamification",
+    "shopping",
+    "cosmos-ai",
+    "moderation"
+  ]
 }

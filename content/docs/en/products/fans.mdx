@@ -69,6 +69,35 @@ Do not save the token: ask your server for a new one when it expires. The publis
 tokens, and fields outside the documented list are rejected with `400`.
 </Callout>
 
+## Widgets and the session
+
+The widget reads `GET /v1/fans/me` and shows only what the Profile can use: "Sign in to take part" without a
+token, read-only for teens where the feature writes, unavailable for `under13`, everything for adults. With a
+`getFanToken` function, it asks for a new token a minute before expiry and again if the API refuses it.
+
+| Event or call | When |
+| --- | --- |
+| `galaxie:fan-sign-in` (on the document) | The fan clicked "Sign in" in a widget: open your login |
+| `galaxie:fan-token-changed` (dispatch on the document) | The fan signed in or out without reloading. Same as `el.refreshFanToken()` |
+| `galaxie:fan-status` (on the document, `detail.status`) | `age_status` changed: open the guardian or proof-of-age flow |
+
+```js
+document.addEventListener('galaxie:fan-sign-in', () => location.assign('/login'));
+document.addEventListener('galaxie:fan-status', (e) => {
+  if (e.detail.status === 'needs_guardian') openGuardianFlow();
+  if (e.detail.status === 'needs_verification') openAgeCheck();
+});
+```
+
+In React, pass `getFanToken` and `onFanSignIn` to `GalaxieWidgetProvider`, wrap fan features in
+`<FanGate need="write">` and read the session with `useFanSession()`. In a native app with a WebView, inject the
+same `window.galaxieSports.getFanToken` before the page loads and request the token with
+`surface: "store_app"`.
+
+The nickname goes through the same text rules as chat messages. A nickname that breaks them refuses the token
+with [`400 INVALID_PARAMS`](/errors/invalid-params) and `errors[0].path = "nickname"`, with a short notice to
+show the fan.
+
 ## What goes into the token
 
 | Field | Rule |

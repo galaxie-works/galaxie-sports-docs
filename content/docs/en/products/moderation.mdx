@@ -1,0 +1,80 @@
+---
+title: Moderation
+description: How fan content is kept safe across Live chat and Communities, with reports, sanctions, appeals and the monthly transparency report.
+---
+
+Moderation is shared by every fan product: the same rules, queue and sanctions apply to the
+[Match Room](/products/live-chat) and to [Communities](/products/communities). It is included with those
+modules; [Cosmos AI](/products/cosmos-ai) can help, but is not required.
+
+## How content is checked
+
+1. **Rules first.** Every fan text (message, post, comment, poll option, nickname, Community name) goes
+   through rules that are always on and cost nothing. Links outside the allowed list, personal data and
+   betting mentions are not published, and the author gets a short notice with the reason, without a penalty.
+   Abuse (hate, threats, harassment, sexual content) disappears for everyone else while the author still sees
+   it. Galaxie keeps the base lists per language and country; you can add terms and allowed domains.
+2. **Reports.** Fans report a message, comment, post, Profile, Community name or behavior. The same fan
+   reporting again does not count twice, and reports from different fans hide the content until someone
+   reviews it.
+3. **The queue.** Flagged and reported content waits in **Engagement › Moderation queue**, where your moderators
+   decide. With Cosmos turned on, it can triage and act within the autonomy you allow.
+4. **Volunteers.** In Communities, fans you appoint as volunteer moderators can hide posts and comments and mute
+   a member for up to 60 minutes. Anything longer goes to the queue.
+
+## Sanctions
+
+| Sanction | Effect |
+| --- | --- |
+| Warning | A notice to the fan, recorded on the Profile |
+| Mute | Cannot write for a period |
+| Suspension | Cannot take part for a period |
+| Removal | Removed from a Community |
+| Ban | Cannot take part anymore |
+
+Suspending and banning always need a person; Cosmos only flags them. The fan sees their sanctions and appeals
+with `GET /v1/fans/me/sanctions`.
+
+## Appeals
+
+Each sanction allows one appeal (`POST /v1/fans/me/sanctions/{sanctionId}/appeals`), judged by someone other
+than whoever applied it. When the decision came from Cosmos, a second appeal is allowed and goes to a person,
+or to Galaxie when you have no one to judge it.
+
+## Blocking
+
+A fan can block another Profile (`PUT /v1/fans/me/blocks/{profileId}`). Blocking works both ways: neither sees
+the other. In app-store apps (`surface: "store_app"` in the [fan token](/products/fans)), blocking is
+mandatory, as the Apple and Google rules require.
+
+## Dashboard
+
+| Tab | What it shows |
+| --- | --- |
+| Queue | Flagged and reported content waiting for a decision, filterable by module |
+| History | Past decisions, for those who audit moderation |
+| Transparency | The monthly report |
+| Health | How your rooms and Communities are doing over time |
+
+A room moderator only sees their own room. Your roles decide who moderates, who audits and who reads the
+report.
+
+## Transparency report
+
+Every month, the dashboard puts together the numbers of your moderation: cases by origin and module, reasons,
+decisions and how long they took, sanctions, reports and appeals. It holds only numbers: no text, Profile or IP
+address leaves it. The last 12 months are available, in your dashboard's time zone.
+
+## Routes
+
+| Route | Who |
+| --- | --- |
+| `POST /v1/moderation/reports` | Fan token. More than 20 reports per hour: `429` |
+| `GET /v1/fans/me/sanctions` | Fan token |
+| `POST /v1/fans/me/sanctions/{sanctionId}/appeals` | Fan token |
+| `GET /v1/fans/me/blocks`, `PUT` and `DELETE /v1/fans/me/blocks/{profileId}` | Fan token |
+| `GET /v1/communities/{communityId}/moderation/me` | Fan token: what a volunteer can moderate there |
+| `POST /v1/posts/{postId}/hide`, `POST /v1/comments/{commentId}/hide` | Fan token, volunteer moderator |
+| `POST /v1/communities/{communityId}/members/{profileId}/mute` | Fan token, volunteer moderator |
+
+Request and response details, with examples, are in the [API reference](https://api.galaxiesports.com/docs).
