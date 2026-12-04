@@ -60,6 +60,12 @@ export const ERRORS = [
     pt: { title: 'Mercado fora do plano', what: 'O país pedido não está entre os mercados do contrato (em rotas por país, como onde assistir).', fix: 'Peça um país de `tenant.markets` em `GET /v1/account`, ou inclua o mercado no contrato.' },
   },
   {
+    code: 'COMPETITION_NOT_IN_PLAN', status: 403,
+    en: { title: 'Competition not in plan', what: 'The competition, or the match that belongs to it, is outside the coverage of your contract (the league countries and coverage packages added to your plan). Lists already leave these competitions out; only item routes answer this error.', fix: 'Check `tenant.coverage` in `GET /v1/account` (`null` means you see everything), or add the country or package to your contract.' },
+    es: { title: 'Competición fuera del plan', what: 'La competición, o el partido que pertenece a ella, está fuera de la cobertura de tu contrato (los países de ligas y los paquetes de cobertura agregados a tu plan). Las listas ya omiten estas competiciones; solo las rutas de un ítem responden este error.', fix: 'Revisa `tenant.coverage` en `GET /v1/account` (`null` significa que ves todo), o agrega el país o el paquete a tu contrato.' },
+    pt: { title: 'Competição fora do plano', what: 'A competição, ou a partida que pertence a ela, está fora da cobertura do contrato (os países de ligas e os pacotes de cobertura somados ao plano). As listas já deixam essas competições de fora; só as rotas de um item respondem este erro.', fix: 'Confira `tenant.coverage` em `GET /v1/account` (`null` quer dizer que você vê tudo), ou inclua o país ou o pacote no contrato.' },
+  },
+  {
     code: 'ORIGIN_NOT_ALLOWED', status: 403,
     en: { title: 'Origin not allowed', what: 'A publishable key was used from an origin outside its `allowed_origins`, or the request had neither `Origin` nor `Referer`.', fix: 'Add the page origin to the key in the dashboard, or call the API from your backend with the secret key.' },
     es: { title: 'Origen no permitido', what: 'Se usó una clave publicable desde un origen fuera de sus `allowed_origins`, o la solicitud no traía `Origin` ni `Referer`.', fix: 'Agrega el origen de la página a la clave en el panel, o llama a la API desde tu backend con la clave secreta.' },

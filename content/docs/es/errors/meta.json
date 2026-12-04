@@ -11,6 +11,7 @@
     "tenant-cancelled",
     "module-not-in-plan",
     "market-not-in-plan",
+    "competition-not-in-plan",
     "origin-not-allowed",
     "publishable-key-not-allowed",
     "not-found",

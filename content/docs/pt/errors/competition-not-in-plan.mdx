@@ -1,0 +1,26 @@
+---
+title: "COMPETITION_NOT_IN_PLAN"
+description: "Competição fora do plano"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Status HTTP:** `403`
+
+## O que significa
+
+A competição, ou a partida que pertence a ela, está fora da cobertura do contrato (os países de ligas e os pacotes de cobertura somados ao plano). As listas já deixam essas competições de fora; só as rotas de um item respondem este erro.
+
+## Como resolver
+
+Confira `tenant.coverage` em `GET /v1/account` (`null` quer dizer que você vê tudo), ou inclua o país ou o pacote no contrato.
+
+## Exemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/competition-not-in-plan",
+  "status": 403,
+  "code": "COMPETITION_NOT_IN_PLAN"
+}
+```
