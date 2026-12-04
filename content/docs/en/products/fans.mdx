@@ -1,0 +1,129 @@
+---
+title: Fan sign-in
+description: The fan token behind every engagement product, age bands, proof of age and the guardian's consent.
+---
+
+Live chat, Communities, Gamification and the other fan features act on behalf of a person: the **fan**.
+Galaxie never runs its own sign-up. Your platform signs the fan in, and your server exchanges that session
+for a short-lived **fan token** that widgets and apps send on fan routes.
+
+## How it works
+
+<Steps>
+<Step>
+
+### Your server asks for a token
+
+With the secret key, call `POST /v1/fans/tokens` with your own IDs for the account and the Profile, the
+nickname, the age band, the country and the language. Galaxie creates or updates the Profile and returns a
+token valid for 15 minutes.
+
+```bash
+curl https://api.galaxiesports.com/v1/fans/tokens \
+  -H "x-galaxie-key: $GALAXIE_KEY" \
+  -H "content-type: application/json" \
+  -d '{
+    "externalAccountId": "acc_8f2c1d",
+    "externalProfileId": "prof_3a9b",
+    "nickname": "verdao_92",
+    "ageBand": "18plus",
+    "country": "BR",
+    "locale": "pt-BR"
+  }'
+```
+
+</Step>
+<Step>
+
+### The page hands the token to the widgets
+
+Expose an endpoint on your site that returns a fresh token for the signed-in user, and tell the widgets how
+to get it. They call it again whenever the token is about to expire.
+
+```html
+<script>
+  window.galaxieSports = {
+    getFanToken: () =>
+      fetch('/api/galaxie-token').then((r) => r.json()).then((j) => j.token),
+  };
+</script>
+<script src="https://platform.galaxiesports.com/embed.js" async></script>
+```
+
+After the user signs in or out without reloading, call `refreshFanToken()` on any `<galaxie-widget>` element:
+every widget on the page checks the session again.
+
+</Step>
+<Step>
+
+### Apps and your own UI call the API directly
+
+Send the token as `Authorization: Bearer gft_…`. `GET /v1/fans/me` returns the Profile, what its age band
+allows (`capabilities`) and what it still needs (`age_status`).
+
+</Step>
+</Steps>
+
+<Callout type="warn" title="The token is not stored">
+Do not save the token: ask your server for a new one when it expires. The publishable key never issues fan
+tokens, and fields outside the documented list are rejected with `400`.
+</Callout>
+
+## What goes into the token
+
+| Field | Rule |
+| --- | --- |
+| `externalAccountId`, `externalProfileId` | Your IDs. One account (the holder) can have several Profiles, for example a family. Never an email or document number |
+| `nickname`, `avatarUrl` | What other fans see. Changed only from your server, in the next token request |
+| `ageBand` | `under13`, `13`, `14_15`, `16_17` or `18plus`. Never the date of birth |
+| `ageAssurance` | How the age was proven: `self` (declared), `estimated` or `verified`, with the date and the provider |
+| `guardian` | The legal guardian's consent when your platform collects it: `none`, `pending`, `granted` or `revoked` |
+| `country`, `locale`, `timeZone` | Country of the program (ISO 3166-1), language and the fan's IANA time zone |
+| `holderAdult` | Whether the account holder is an adult. Without `yes`, a Prize won by a Profile on the account waits for you |
+| `surface` | `web` or `store_app` (Apple or Google apps, where blocking other fans is mandatory) |
+| `favoriteTeamId`, `favoritePersonId` | Galaxie IDs of the favorite team, driver or fighter |
+
+## Age bands
+
+| Band | What the fan can do |
+| --- | --- |
+| `under13` | Gets a token, but every social route answers [`403 FAN_AGE_RESTRICTED`](/errors/fan-age-restricted) |
+| `13` to `16_17` | Read, react and make predictions. Cannot write in the chat, post or win Prizes |
+| `18plus` | Everything, subject to the country policy |
+
+Each country has its own policy (minimum age, whether a guardian's consent is required, whether minors can
+see advertising). `age_status` already applies it: `blocked`, `needs_guardian`, `needs_verification`,
+`read_only` or `can_write`. The embed mirrors it in the `fan-status` attribute and fires
+`galaxie:fan-status` on the document when it changes, so your site can open the right flow.
+
+## Guardian's consent
+
+Where the country requires it, a teen needs the legal guardian's consent before using social features. You
+can collect it on your platform and send `guardian.status` in the token, or use the flow hosted by Galaxie:
+
+1. The teen enters the guardian's email (`POST /v1/fans/me/guardian-consent`). Galaxie stores only an HMAC of
+   the email and sends a single-use link, valid for 7 days.
+2. On the guardian page, the guardian reads the request, declares to be the legal guardian and an adult, and
+   chooses what to allow: `read`, `predict`, `earnPoints` and `ranking`. Where the country requires it
+   (Brazil), the guardian also goes through a facial age estimation.
+3. The same link revokes the consent later, with no deadline. The fan can revoke it too
+   (`DELETE /v1/fans/me/guardian-consent`).
+
+Your server reads the proof of every consent and refusal with
+`GET /v1/fans/{externalAccountId}/profiles/{externalProfileId}/guardian-consent`: the text version, the
+features, how the guardian was confirmed to be an adult and the revocation. The guardian's email is never
+returned.
+
+## Proof of age
+
+With the `age_verification` module, Galaxie runs the check for you: `POST /v1/fans/me/age-verification`
+returns the URL of the verification screen (open it in an iframe or redirect the fan). The age is estimated
+from the face, with a liveness check, and an ID document is requested only when the result is uncertain. The
+decision becomes the Profile's proof of age. No image, document or date of birth is stored. Each check is
+billed to your account.
+
+## Deleting a Profile
+
+When the fan asks for deletion, call `DELETE /v1/fans/{externalAccountId}/profiles/{externalProfileId}`
+from your server. The Profile is anonymized, its tokens stop working at once and the deletion is reapplied
+after any backup restore.

@@ -1,0 +1,88 @@
+---
+title: Shop the Game
+description: Official products of the teams, competition or athlete on the page, from partner stores, with your affiliate code.
+---
+
+**Shop the Game** shows official merchandise next to the content: the jerseys of both teams on a match page,
+the team's products on a team page, the competition or athlete products on theirs. The fan buys in the
+partner store, outside your app. Module: `shopping`.
+
+Products are curated by Galaxie and matched to the entities in the catalog (teams, national teams,
+competitions, athletes and drivers). Each product carries the store's price and stock, cached for at most 24
+hours, and an image served by the store itself.
+
+<Callout title="Affiliate links">
+Purchase links are affiliate links. Showing the "we may earn a commission" notice is mandatory, and every
+response says so in `disclosure: "affiliate"`.
+</Callout>
+
+## Turn it on
+
+<Steps>
+<Step>
+
+### Add the module
+
+`shopping` is contracted separately. Without it, the routes answer
+[`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan).
+
+</Step>
+<Step>
+
+### Create a Shop the Game widget
+
+In the Builder, pick the stores and their order (up to 20). For each store, choose the path:
+
+| Path | How it works |
+| --- | --- |
+| Your own code | Your affiliate code goes into the link, and the commission is paid to you by the store |
+| Through Galaxie | Where the store allows it, the sale goes through the Galaxie partnership |
+
+</Step>
+<Step>
+
+### Confirm where it will appear
+
+The Builder asks where the widget will run (your own site, a mobile app, a smart TV, an audience under 13, a
+rewards area). Affiliate programs have rules for each of these, and the widget only lists stores once this
+check is confirmed under the current version of the rules. A new version of the rules asks you to confirm
+again.
+
+</Step>
+<Step>
+
+### Embed it
+
+Paste the snippet on the page, with the match, team, competition or athlete of the page.
+
+</Step>
+</Steps>
+
+## The widget
+
+`shop_the_game` requires the `widgetId`. Pass the page's entity with `eventId` (both teams of the match),
+`teamId`, `competitionId` or `personId`. Options: `perTeam` (how many products per team) and `showPrice`.
+
+```html
+<galaxie-widget widget="<widget id>" key="gs_pk_live_…" event-id="<match id>"></galaxie-widget>
+```
+
+When there are no products, the list is empty and the widget hides itself. Each click is recorded (match,
+team, product and store) and shows up in **Engagement › Shopping** in the dashboard, with clicks and, when the
+store reports it, commissions.
+
+## Age protection
+
+On a destination you marked as having an audience under 13, Shopping disappears entirely when the fan's
+Profile does not say their age.
+## Routes
+
+| Route | What it returns |
+| --- | --- |
+| `GET /v1/widgets/{id}/shop?kind=&entity=` | The products of the page's entity in the stores you enabled for that widget, in your order and with your path for each store |
+| `GET /v1/shop/{kind}/{id}` | Products curated by Galaxie for a team (`participant`), `competition` or `person`, per store |
+
+Both accept the secret or the publishable key. Optional parameters: `country` (store country), `event` (the
+match, to measure the click) and `lang`. For customer accounts, use the widget route: `GET /v1/shop/{kind}/{id}`
+always answers `200` with an empty list. Request and response details, with examples, are in the
+[API reference](https://api.galaxiesports.com/docs).

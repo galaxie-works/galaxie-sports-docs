@@ -1,0 +1,122 @@
+---
+title: Communities
+description: A permanent space for each team, competition, athlete or sport, with feed, polls, trivia, bracket challenges and volunteer moderators.
+---
+
+A **Community** gathers the fans of one **Anchor**: a team, a competition, an athlete or a whole sport. Unlike
+the [Match Room](/products/live-chat), which lives for one game, a Community is permanent and only members
+take part. Module: `communities`.
+
+You decide which Communities exist; fans never create one. Everything requires the
+[fan token](/products/fans): without sign-in nothing is shown, and non-members only see the showcase.
+
+## What members find
+
+| Feature | What it is |
+| --- | --- |
+| Feed | Posts from members, from your staff and automatic match posts, with likes and comments. Pinned posts come first |
+| Automatic posts | `upcoming`, `kickoff`, `goal` and `full_time` for the Anchor's matches, with ready-made text in `pt-BR`, `es` and `en`. A goal disallowed by VAR stays, marked `cancelled` |
+| Matches | The Anchor's matches with a shortcut to each Match Room (with the `live_chat` module) |
+| Polls | Yours or automatic, one vote per fan, results live |
+| Trivia | Questions with the answer revealed after the fan answers. A correct answer earns Points in [Gamification](/products/gamification) |
+| Bracket challenge | The fan fills in the whole knockout, up to the champion, before the first match (football and basketball) |
+| Members | The total, and the list of adult members who made their photo public |
+
+## Who can do what
+
+| Action | Who |
+| --- | --- |
+| Read the feed, like, vote, answer trivia, fill in the bracket | Any member, including ages 13 to 17 |
+| Post and comment | Members aged 18 and over who accepted the terms in force |
+| Add a photo to a post | Adult members, only when you turn member photos on (off by default) |
+| Hide posts and comments, mute for up to 60 minutes | Volunteer moderators you appoint for that Community |
+
+## Turn it on
+
+<Steps>
+<Step>
+
+### Add the module and choose the scope
+
+With `communities` in your contract, open **Engagement › Communities** in the dashboard and choose which
+Anchors get a Community.
+
+</Step>
+<Step>
+
+### Configure each Community
+
+Entry mode, terms, features (member posts, chat, member photos) and volunteer moderators.
+
+</Step>
+<Step>
+
+### Put it in front of fans
+
+Embed the **Community feed** widget on your team, competition or athlete pages, or publish the Community App.
+
+</Step>
+</Steps>
+
+### Entry modes
+
+| Mode | How a fan joins |
+| --- | --- |
+| `open` | Joins straight away |
+| `approval` | Opens a request that waits in your queue |
+| `closed` | Invite only (`invite_code`) |
+
+When a Community has terms, the fan sends the version they read when joining. If you publish new terms,
+members keep reading but must accept again (`POST /v1/communities/{communityId}/accept`) before writing.
+Refusals come back as `409` with the reason: `not_active`, `invite_required`, `invite_invalid`,
+`terms_required` or `removed`.
+
+## The widget
+
+`community_feed` finds the Community by `communityId`, or by the page's `teamId`, `competitionId`, `personId`
+or `sport`. The fan joins, accepts the terms, reads, posts, likes, comments and reports in the widget itself,
+and volunteer moderators act right there. Options: `height` and `showComposer`.
+
+```html
+<galaxie-widget widget="<widget id>" key="gs_pk_live_…" team-id="<team id>"></galaxie-widget>
+```
+
+## Community App
+
+For a full community site instead of a widget, the Community App runs at
+`<slug>.community.galaxiesports.com` with your branding. Configure it with `PUT /v1/community-app/site` (the
+subdomain, branding and your login page). To send a signed-in fan there, your server exchanges their token for
+a single-use code with `POST /v1/community-app/handoffs` and redirects to the returned `url`.
+
+## Polls, trivia and bracket challenges from your server
+
+| Route | What it does |
+| --- | --- |
+| `POST /v1/polls` with `community_id` | Creates a Community poll. Question and options go through the moderation rules |
+| `PATCH /v1/polls/{pollId}` | Closes voting |
+| `POST /v1/trivia` with `community_id` | Creates a question, live or as a `draft` |
+| `PATCH /v1/trivia/{questionId}` | Publishes a draft or closes the question |
+| `POST /v1/brackets` | Opens the season's bracket challenge with the first-round matchups (a power of 2) |
+
+In a bracket challenge, each correct pick is worth double the previous round: 10, 20, 40 and 80 points.
+
+## Fan routes
+
+| Route | Notes |
+| --- | --- |
+| `GET /v1/communities` | The fan's Communities, with their status in each |
+| `GET /v1/communities/{communityId}` | Showcase: name, Anchor, members, entry mode, terms and features |
+| `POST /v1/communities/{communityId}/join`, `/leave`, `/accept` | Join, leave or accept new terms |
+| `GET /v1/communities/{communityId}/posts` | Feed, members only |
+| `POST /v1/communities/{communityId}/posts` | Post, 18+ |
+| `GET`, `POST /v1/posts/{postId}/comments` | Comments |
+| `PUT`, `DELETE /v1/posts/{postId}/like` | Like and unlike |
+| `GET /v1/communities/{communityId}/games` | The Anchor's matches and their Match Rooms |
+| `GET /v1/communities/{communityId}/members` | Members |
+| `GET /v1/communities/{communityId}/polls`, `/trivia` | Polls and trivia |
+| `POST /v1/polls/{pollId}/votes`, `POST /v1/trivia/{questionId}/answers` | Vote and answer |
+| `GET /v1/brackets/{contestId}`, `PUT /v1/brackets/{contestId}/entry` | Bracket challenge |
+
+Writes are refused with `409` and a reason (`not_member`, `member_posts_off`, `terms_required`, `sanctioned`,
+`age_band`). Request and response details, with examples, are in the
+[API reference](https://api.galaxiesports.com/docs).

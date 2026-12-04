@@ -1,1 +1,4 @@
-{ "title": "Products", "pages": ["index"] }
+{
+  "title": "Products",
+  "pages": ["index", "fans", "live-chat", "communities", "gamification", "shopping", "cosmos-ai"]
+}

@@ -1,0 +1,117 @@
+---
+title: Gamification
+description: Predictions, Points, Levels, Achievements, Cards, Ranking, Campaigns and Prizes, always free and never by chance.
+---
+
+Gamification rewards what fans already do: following matches, predicting results, voting, answering trivia.
+Module: `gamification`.
+
+<Callout title="Free, earned, never by chance">
+Nothing in the program is sold or drawn. Predicting is always free, no Achievement or Card comes from a
+purchase, there is no trading, and Prizes go to the best-placed fans, never to a draw.
+</Callout>
+
+## The program
+
+Each client has one program per country. Points, Levels and the Ranking are counted per client and country
+(`program_country`), and the fan's country comes from the [fan token](/products/fans).
+
+| Piece | What it is |
+| --- | --- |
+| Predictions | Exact score, winner and quantity (for example, total goals) for each match, until the deadline |
+| Points | Earned from predictions, Achievements, attendance at live matches, polls and trivia. They only go up and set the Level and the Ranking |
+| Levels | From 1 to 10. Higher Levels unlock cosmetics and more showcase slots (3 at Level 1, up to 9 at Level 10) |
+| Achievements | Goals such as following your team's games, with Steps from Bronze to Legendary and a rarity (common, special, rare, historic, legendary) |
+| Cards | One guaranteed Card per Achievement Step. Completing a Collection unlocks a cosmetic once |
+| Cosmetics | Frames, backgrounds and titles for the Profile, all earned |
+| Ranking | Monthly and yearly, per country, by final Points. Tiebreak: more Perfect hits, then who reached the total first |
+| Campaigns and Prizes | Your campaigns with Prizes for the Ranking, a Level or an Achievement Step |
+
+## Age rules
+
+| Band | Gamification |
+| --- | --- |
+| `under13` | No access |
+| 13 to 17 | Predictions, Points, Achievements, Cards and the Ranking, where the country policy allows it |
+| 18 and over | Everything, including Prizes |
+
+The Profile scores, and the account holder receives the Prize. A Prize for a Profile whose account holder is
+not confirmed as an adult (`holderAdult` other than `yes`) waits for you before delivery.
+
+## Attendance
+
+A fan who keeps a live match on screen sends `POST /v1/fans/me/presence` every 30 seconds, with the tab
+visible. From time to time the app asks for a tap. A match counts as watched with attendance for two thirds
+of the game, and attendance counts from the first signal onward: opening after a goal does not earn that goal.
+
+## Turn it on
+
+<Steps>
+<Step>
+
+### Add the module and the program countries
+
+With `gamification` in your contract, open **Engagement › Gamification** in the dashboard and set up a
+program for each country where you have fans.
+
+</Step>
+<Step>
+
+### Choose the Achievements
+
+The Achievements come from the Galaxie Catalog. Turn off the ones that do not fit your audience: they leave
+the catalog and the fan's shelf.
+
+</Step>
+<Step>
+
+### Create Campaigns
+
+A Campaign has dates (in the program country's time zone), a basis (monthly Ranking, yearly Ranking or
+Achievements), Prizes (physical, coupon, ticket, experience or badge) and official rules in `pt`, `es` and
+`en`.
+
+</Step>
+<Step>
+
+### Embed the widgets
+
+Add the shelf, the album and the campaigns to your site with the Builder.
+
+</Step>
+</Steps>
+
+## Widgets
+
+| Widget | What it shows | Options |
+| --- | --- | --- |
+| `fan_achievements` | The shelf: earned and locked Achievements, each Step, progress to the next, rarity and the Ranking | `view`, `sport`, `showLocked`, `rankingPeriod`, `rankingSize` |
+| `fan_cards` | The album: Cards owned and missing, by Achievement family, with how to earn each one | `sport`, `show` |
+| `fan_campaigns` | Campaigns with Prizes, rules and the Prizes the fan has won, with the code when there is one | `view`, `showClosed` |
+
+All three need the fan's sign-in.
+
+## Fan routes
+
+| Route | Notes |
+| --- | --- |
+| `GET /v1/predictions/open`, `PUT /v1/predictions/{eventId}` | The match's open predictions, and saving them until the deadline |
+| `GET /v1/rankings/{period}`, `/me` | Ranking for a month (`YYYY-MM`) or a year, and the fan's position |
+| `GET /v1/achievements`, `GET /v1/fans/me/achievements` | The program catalog and the fan's progress |
+| `GET /v1/achievements/{achievementId}/earners` | Who has earned it (only adults who made it visible) |
+| `GET /v1/fans/me/cards`, `/collections`, `/cosmetics` | Cards, Collections and the cosmetics locker |
+| `PUT /v1/fans/me/profile/cosmetics`, `/showcase` | Equip cosmetics and arrange the showcase |
+| `GET /v1/fans/profiles/{profileId}` | Another fan's public Profile (minors' Profiles stay hidden) |
+| `GET /v1/campaigns`, `/campaigns/{campaignId}/regulation` | Campaigns and their rules |
+| `GET /v1/fans/me/prizes` | The account's Prizes |
+| `GET /v1/fans/me/wallet`, `/wallet/ledger` | Points and the statement |
+
+## Server routes
+
+For your own apps, without the widgets, call with the secret key:
+
+- `GET /v1/fans/{externalAccountId}/profiles/{externalProfileId}/game`: a Profile's Points, Level, Achievements
+  and Cards, by your own IDs.
+- `GET /v1/game/rankings/{period}`: the same Ranking fans see, for a program country.
+
+Request and response details, with examples, are in the [API reference](https://api.galaxiesports.com/docs).

@@ -1,0 +1,90 @@
+---
+title: Cosmos AI
+description: The AI you turn on in your dashboard for assisted moderation, a dashboard assistant and brand themes, paid for with prepaid credits.
+---
+
+**Cosmos AI** is the AI that works for your team inside the Galaxie dashboard. It moderates the live chat and
+Communities with the autonomy you allow, answers questions about your data and the platform, and builds
+widget themes from your brand. Module: `cosmos_ai`.
+
+Cosmos runs on prepaid **credits**. You never see tokens, models or technical costs: each function shows its
+estimate in credits before running, and your statement shows what each one used.
+
+## What it does
+
+| Function | What it is |
+| --- | --- |
+| Chat and Community moderation | Reads reported or flagged messages and posts and acts within your rules |
+| Image moderation | Screens photos that fans add to posts, with stricter rules for young audiences |
+| Appeals | Prepares the review of a fan's appeal against a sanction for your moderators |
+| Room report | Summary of what happened in a Match Room |
+| Dashboard assistant | Answers questions about your data, the dashboard screens and the API documentation |
+| Suggestions | Poll and trivia suggestions for Communities and Match Rooms, which you approve before they go live |
+| Brand theme | Reads your brand manual (PDF) or your website and proposes light and dark widget themes, with contrast checked (WCAG AA) |
+
+The PDF or website is read as data, never as instructions, and is not stored: only the theme you save stays.
+
+## Moderation you control
+
+Every moderation feature starts **off**. You choose, in **Intelligence › Cosmos** in the dashboard:
+
+| Setting | Options |
+| --- | --- |
+| Where it acts | Live chat, Communities, images, appeals, room report |
+| Full reading | Reads every message, not only reported or flagged ones. A paid option, off by default |
+| Strictness | A general level from 0 to 4, adjustable per category: offense, hate, harassment, sexual content, spam and personal data |
+| Autonomy, per action | `flag` (only flags for a person), `notify` (acts and tells your team) or `auto` (acts on its own) |
+| Mute length | 1 to 24 hours |
+| Staff roles | Content from these roles is only flagged, never hidden or muted by Cosmos |
+
+Some limits do not change:
+
+- Betting links and sexual content involving minors are always blocked at the maximum level.
+- Hiding and muting can go up to `auto`, within the ceiling Galaxie sets. Suspending and banning always need a
+  person: Cosmos only flags them.
+- Rules and the classifier run first and cost nothing. Only the calls to the AI model use credits.
+
+Every change to these settings is versioned with who made it and when.
+
+## Credits
+
+| Item | How it works |
+| --- | --- |
+| Trial | When you turn Cosmos on for the first time, your account gets trial credits (250 by default), valid for 90 days. Turning it off and on again does not give another trial |
+| Packages | Bought in the dashboard by card (and Pix in Brazil). Purchased credits do not expire |
+| Estimate | Every function shows its estimate before running; you pay the actual use, never more than your balance |
+| Statement | Each use, purchase, refund and adjustment, filterable by date, room, function and user, with a CSV export |
+
+<Callout title="When credits run out">
+The chat never turns off. Moderation falls back to the rules and your human queue until you buy more credits.
+</Callout>
+
+## Turn it on
+
+<Steps>
+<Step>
+
+### Add the module
+
+`cosmos_ai` is contracted separately and billed in credits.
+
+</Step>
+<Step>
+
+### Turn on the functions you want
+
+In **Intelligence › Cosmos**, enable each function and set the moderation rules. Your roles decide who can use
+the assistant and who can change the settings.
+
+</Step>
+<Step>
+
+### Follow the statement
+
+Watch the balance and the statement, and buy a package before the balance runs out.
+
+</Step>
+</Steps>
+
+Cosmos works in the dashboard and inside the moderation of [Live chat](/products/live-chat) and
+[Communities](/products/communities). It has no public API routes of its own.
