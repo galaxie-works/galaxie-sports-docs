@@ -7,7 +7,7 @@ Every request carries a key. The key determines your plan, modules, markets and 
 
 ## Secret key
 
-Send `x-galaxie-key: <your key>` on every `/v1` and `/mirror` route. Only `/openapi.json` and the `/docs`
+Send `x-galaxie-key: <your key>` on every `/v1` route. Only `/openapi.json` and the `/docs`
 reference are public. With no key, or an invalid one, the response is
 [`401 INVALID_KEY`](/errors/invalid-key).
 
@@ -30,7 +30,7 @@ Widgets and pages that call the API straight from the browser use a **publishabl
 
 - it only works from the origins you list in `allowed_origins` when you create it; a request from any other
   origin, or with neither `Origin` nor `Referer`, gets [`403 ORIGIN_NOT_ALLOWED`](/errors/origin-not-allowed);
-- it only reads (`GET`) the `/v1` API. Writes, account routes, `/v1/stream` and the mirror return
+- it only reads (`GET`) the `/v1` API. Writes, account routes and `/v1/stream` return
   [`403 PUBLISHABLE_KEY_NOT_ALLOWED`](/errors/publishable-key-not-allowed).
 
 ## Check your contract

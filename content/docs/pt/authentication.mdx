@@ -7,7 +7,7 @@ Toda requisição leva uma chave. A chave define o plano, os módulos, os mercad
 
 ## Chave secreta
 
-Envie `x-galaxie-key: <sua chave>` em todas as rotas `/v1` e `/mirror`. Só `/openapi.json` e a referência `/docs`
+Envie `x-galaxie-key: <sua chave>` em todas as rotas `/v1`. Só `/openapi.json` e a referência `/docs`
 são públicas. Sem chave, ou com uma inválida, a resposta é [`401 INVALID_KEY`](/pt/errors/invalid-key).
 
 | Item | Como funciona |
@@ -30,7 +30,7 @@ Widgets e páginas que chamam a API direto do navegador usam uma **chave public�
 
 - só funciona a partir das origens listadas em `allowed_origins` ao criar; uma requisição de outra origem, ou sem
   `Origin` e sem `Referer`, recebe [`403 ORIGIN_NOT_ALLOWED`](/pt/errors/origin-not-allowed);
-- só lê (`GET`) a API `/v1`. Escrita, rotas de conta, `/v1/stream` e o espelho devolvem
+- só lê (`GET`) a API `/v1`. Escrita, rotas de conta e `/v1/stream` devolvem
   [`403 PUBLISHABLE_KEY_NOT_ALLOWED`](/pt/errors/publishable-key-not-allowed).
 
 ## Consulte o seu contrato

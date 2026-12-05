@@ -10,7 +10,7 @@ The same key reaches everything your plan includes. Plans and their prices are l
 
 | Module | Identifier | What it unlocks |
 | --- | --- | --- |
-| Core Data | `core_data` | Catalog, schedule, events, teams, people, venues, competition context, real-time score, status and incidents, and the compatible mirror |
+| Core Data | `core_data` | Catalog, schedule, events, teams, people, venues, competition context, and real-time score, status and incidents |
 | Where to watch | `where_to_watch` | Confirmed broadcast options per event and country, plus the `where_to_watch.changed` topic |
 | Semantic | `semantic` | Team identity (nicknames, fan base, chants), derbies with head-to-head records, rivals, glossary and microcopy per market |
 | Live Intelligence | `live_intelligence` | Pre-match preview and post-match recap generated from the facts (with sources), plus the `event.context_published` topic |
@@ -42,7 +42,7 @@ the module, its routes answer [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-p
 | Situation | Response |
 | --- | --- |
 | Route from a module you have not licensed | [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan) |
-| Sport outside your contract (schedule, mirror, stream) | [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan) |
+| Sport outside your contract (schedule, stream) | [`403 MODULE_NOT_IN_PLAN`](/errors/module-not-in-plan) |
 | Country outside your markets (for example where to watch) | [`403 MARKET_NOT_IN_PLAN`](/errors/market-not-in-plan) |
 | Real-time topic from a module you have not licensed | Left out of the default list; `403 MODULE_NOT_IN_PLAN` if you ask for it in `?topics=` |
 
