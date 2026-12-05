@@ -1,0 +1,17 @@
+{
+  "title": "Live chat",
+  "pages": [
+    "accept-the-chat-guidelines",
+    "cacheable-room-feed-signed-out-readers-and-tv",
+    "change-your-default-room-settings",
+    "chat-guidelines",
+    "freeze-reopen-or-adjust-a-room",
+    "match-room-state-and-latest-messages",
+    "react-to-the-match",
+    "room-messages-in-batches-sse",
+    "room-sponsorship-for-signed-out-visitors",
+    "room-sponsorship-for-the-fan",
+    "send-a-message",
+    "your-default-room-settings"
+  ]
+}

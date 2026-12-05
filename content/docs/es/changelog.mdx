@@ -1,0 +1,42 @@
+---
+title: Changelog
+description: Los cambios de la API pública, de los más nuevos a los más antiguos, y cómo cambia el contrato.
+---
+
+## Cómo cambia el contrato
+
+- **El `/v1` solo crece.** Rutas nuevas, parámetros opcionales, campos en la respuesta, valores de enum, tópicos
+  de webhook y códigos de error pueden aparecer en cualquier momento. Ignora los campos y valores que no
+  conoces, sin fallar por ellos.
+- **Nada se elimina ni cambia en el lugar.** Eliminar una ruta, un parámetro o un campo, cambiar un tipo o
+  volver obligatorio un parámetro se revisa en cada cambio de la API y se bloquea. Un cambio incompatible va a
+  una versión nueva (`/v2`), con seis meses en que las dos funcionan juntas.
+- **La obsolescencia se avisa antes.** Un campo obsoleto aparece como `deprecated` en la referencia y sigue
+  funcionando. Una forma obsoleta de llamar a la API responde con los encabezados `Deprecation` y `Sunset`
+  ([RFC 9745](https://www.rfc-editor.org/rfc/rfc9745), [RFC 8594](https://www.rfc-editor.org/rfc/rfc8594))
+  hasta la fecha de corte, y se anota aquí.
+
+## Diciembre de 2026
+
+### Próximamente: `?key=` en el stream deja de funcionar el 27/12/2026
+
+Abrir el stream en tiempo real con la clave secreta en la URL (`?key=`) está obsoleto desde el 28/10/2026. A
+partir del 27/12/2026 responde `401`. Pide un token de vida corta con `POST /v1/stream/token` y abre el stream con
+`?token=`, o envía la clave en el encabezado `x-galaxie-key`. Consulta [Tiempo real](/es/realtime).
+
+### 04/12/2026
+
+- **Paquetes de cobertura.** `GET /v1/account` devuelve `tenant.coverage`: las competiciones que cubre tu plan, o
+  `null` cuando cubre todo. Una competición fuera de él responde
+  [`403 COMPETITION_NOT_IN_PLAN`](/es/errors/competition-not-in-plan).
+- **Destacados del anfitrión en la Match Room.** La sala del chat, el stream y el feed traen los mensajes
+  destacados por el anfitrión. Consulta [Chat en vivo](/es/products/live-chat).
+- **Ejemplos en todas las rutas.** Toda respuesta en la [referencia](/es/reference) tiene un ejemplo.
+- **Todo en inglés.** Las descripciones, los resúmenes y los textos fijos de la API están en inglés, y los nombres
+  internos ya no aparecen en las respuestas ni en el documento.
+- **Documento público.** El `/openapi.json` lista solo las rutas públicas.
+
+### 03/12/2026
+
+- **Solo Puntos.** `balance`, `balance_delta` y `balance_after` en la billetera del aficionado están obsoletos:
+  repiten los Puntos y se eliminarán en una versión futura. Lee `points`.

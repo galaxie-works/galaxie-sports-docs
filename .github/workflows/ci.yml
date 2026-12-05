@@ -23,6 +23,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Páginas de erro em dia com data/errors.mjs
         run: pnpm errors:check
+      - name: Referência da API em dia com data/openapi.json
+        run: pnpm reference:check
       - name: Testes (inclui conferir ERROR_CODES contra a main do monorepo)
         run: pnpm test
       - run: pnpm typecheck

@@ -54,6 +54,8 @@ fora do deploy do monorepo:
 | `content/docs/<idioma>/errors/` | **Gerado**: uma página por código de erro da API. Não edite à mão |
 | `data/errors.mjs` | Fonte das páginas de erro (status, o que significa, como resolver, nos 3 idiomas) |
 | `scripts/gen-errors.mjs` | `pnpm errors:gen` escreve as páginas; `pnpm errors:check` confere no CI |
+| `data/openapi.json` | Snapshot do OpenAPI da API pública (sem `/mirror`). `pnpm reference:fetch` baixa o da API no ar e regera |
+| `scripts/gen-reference.mjs` | `pnpm reference:gen` escreve `content/docs/en/reference/` (uma página por rota e webhook); `pnpm reference:check` confere no CI. Só o `index.mdx` de lá é escrito à mão |
 | `app/`, `lib/` | O site (layout, busca, i18n) |
 
 ## Regras do conteúdo

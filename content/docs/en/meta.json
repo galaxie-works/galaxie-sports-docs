@@ -11,6 +11,9 @@
     "realtime",
     "webhooks",
     "errors",
+    "changelog",
+    "status",
+    "reference",
     "---Products---",
     "...products"
   ]

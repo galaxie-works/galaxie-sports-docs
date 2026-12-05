@@ -1,0 +1,41 @@
+---
+title: Changelog
+description: Changes to the public API, newest first, and how we change the contract.
+---
+
+## How the contract changes
+
+- **`/v1` only grows.** New routes, optional parameters, response fields, enum values, webhook topics and error
+  codes can appear at any time. Ignore fields and values you don't know, and don't fail on them.
+- **Nothing is removed or changed in place.** Removing a route, parameter or field, changing a type, or making a
+  parameter required is checked on every change to the API and blocked. A breaking change goes to a new version
+  (`/v2`), with six months in which both run side by side.
+- **Deprecations are announced first.** A deprecated field is marked `deprecated` in the reference and keeps
+  working. A deprecated way of calling the API answers with the `Deprecation` and `Sunset` headers
+  ([RFC 9745](https://www.rfc-editor.org/rfc/rfc9745), [RFC 8594](https://www.rfc-editor.org/rfc/rfc8594))
+  until the sunset date, and it's listed here.
+
+## December 2026
+
+### Upcoming: `?key=` on the stream stops on 2026-12-27
+
+Opening the real-time stream with the secret key in the URL (`?key=`) has been deprecated since 2026-10-28. From
+2026-12-27 it answers `401`. Request a short-lived token with `POST /v1/stream/token` and open the stream with
+`?token=`, or send the key in the `x-galaxie-key` header. See [Real time](/realtime).
+
+### 2026-12-04
+
+- **Coverage packages.** `GET /v1/account` returns `tenant.coverage`: the competitions your plan covers, or
+  `null` when it covers everything. A competition outside it answers
+  [`403 COMPETITION_NOT_IN_PLAN`](/errors/competition-not-in-plan).
+- **Match Room host highlights.** The chat room, its stream and its feed carry the host's highlighted messages.
+  See [Live chat](/products/live-chat).
+- **Examples on every route.** Every response in the [reference](/reference) has an example.
+- **English everywhere.** Descriptions, summaries and fixed texts in the API are in English, and internal names
+  no longer appear in responses or in the document.
+- **Public document.** `/openapi.json` lists only the public routes.
+
+### 2026-12-03
+
+- **Points only.** `balance`, `balance_delta` and `balance_after` in the fan wallet are deprecated: they repeat
+  the Points and will be removed in a future version. Read `points`.

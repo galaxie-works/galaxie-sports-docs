@@ -14,11 +14,15 @@
     "typecheck": "fumadocs-mdx && tsc --noEmit",
     "test": "node --test scripts/*.test.mjs",
     "errors:gen": "node scripts/gen-errors.mjs",
-    "errors:check": "node scripts/gen-errors.mjs --check"
+    "errors:check": "node scripts/gen-errors.mjs --check",
+    "reference:gen": "node scripts/gen-reference.mjs",
+    "reference:fetch": "node scripts/gen-reference.mjs --fetch",
+    "reference:check": "node scripts/gen-reference.mjs --check"
   },
   "dependencies": {
     "fumadocs-core": "16.19.4",
     "fumadocs-mdx": "15.6.3",
+    "fumadocs-openapi": "12.6.7",
     "fumadocs-ui": "16.19.4",
     "next": "16.4.6",
     "react": "19.3.1",

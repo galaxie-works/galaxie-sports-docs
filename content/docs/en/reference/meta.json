@@ -1,0 +1,20 @@
+{
+  "title": "API reference",
+  "pages": [
+    "index",
+    "catalog",
+    "events",
+    "teams-and-people",
+    "search",
+    "where-to-watch",
+    "real-time",
+    "account",
+    "fan",
+    "live-chat",
+    "communities",
+    "gamification",
+    "equestrian",
+    "multisport",
+    "semantic"
+  ]
+}

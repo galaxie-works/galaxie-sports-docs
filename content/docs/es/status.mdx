@@ -1,0 +1,29 @@
+---
+title: Estado y niveles de servicio
+description: Dónde ver si la API está en línea, y las metas con que la operamos.
+---
+
+## Página de estado
+
+[status.galaxie.works](https://status.galaxie.works) muestra si la API está en línea, comprobado desde fuera de
+nuestros servidores, con los incidentes y los mantenimientos. Suscríbete allí para recibir avisos.
+
+## Objetivos de nivel de servicio
+
+Medimos la API contra estas metas, en una ventana móvil de 28 días. Describen cómo operamos el servicio; los
+compromisos que nos obligan son los de tu contrato.
+
+| Objetivo | Meta |
+| --- | --- |
+| Disponibilidad: solicitudes a las rutas `/v1` que no fallan con un error del servidor (`5xx`), contando como falla el tiempo en que la API está caída | 99,5% |
+| Latencia: solicitudes a las rutas principales de partido, en vivo, clasificación y equipo respondidas en hasta 1 segundo | 99% |
+| Marcador en vivo: partidos en curso actualizados dentro de dos intervalos de consulta | 99% de los minutos con un partido en curso |
+| Datos diarios: la sincronización diaria del catálogo completada en las últimas 26 horas | 99% |
+
+Los errores del cliente no cuentan contra la disponibilidad: una clave inválida, un recurso que no existe o un
+`429` por pasar tu límite no son fallas del servicio. Las rutas desconocidas y los chequeos de salud quedan fuera.
+
+## Si algo parece estar mal
+
+Revisa primero la página de estado. Si la API está en línea allí y aún ves errores, contacta al soporte con la
+ruta, la hora de la solicitud (con la zona horaria) y el `code` del error en el cuerpo de la respuesta.
