@@ -1,0 +1,20 @@
+---
+title: API reference
+description: Every route and webhook of the public API, with parameters, response schemas and examples.
+---
+
+This reference is generated from the API's own OpenAPI document, so it always matches what the API validates.
+Each page is one route: its parameters, the request body, every response with its schema and an example, and
+ready-to-copy requests in several languages.
+
+- **Base URL:** `https://api.galaxiesports.com`
+- **Authentication:** send your secret key in `x-galaxie-key`, or a publishable key in
+  `x-galaxie-publishable-key` from the browser. Fan routes also take the fan token as
+  `Authorization: Bearer gft_…`. See [Authentication](/authentication) and [Fan sign-in](/products/fans).
+- **Errors:** every error has the same shape and a stable `code`. See [Errors](/errors).
+- **Changes:** the contract only grows. See the [Changelog](/changelog).
+
+Routes are grouped as in the API document. Webhooks are under **Real time**, next to the stream.
+
+The raw document is at [`/openapi.json`](https://api.galaxiesports.com/openapi.json), for code generators and
+tools such as Postman or Insomnia.

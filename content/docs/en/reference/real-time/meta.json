@@ -1,0 +1,27 @@
+{
+  "title": "Real time",
+  "pages": [
+    "chat-room-opened",
+    "community-campaign-closed",
+    "cosmos-balance-low",
+    "event-context-published",
+    "event-incident-added",
+    "event-score-changed",
+    "event-status-changed",
+    "fan-profile-deleted",
+    "game-achievement-level-reached",
+    "game-achievement-step-reached",
+    "game-campaign-closed",
+    "game-card-granted",
+    "game-collection-completed",
+    "game-level-reached",
+    "game-points-expiring",
+    "game-prediction-reverted",
+    "game-prediction-scored",
+    "game-prize-awarded",
+    "real-time-changes-server-sent-events",
+    "shop-click-registered",
+    "short-lived-token-to-open-the-stream-in-the-browser",
+    "where-to-watch-changed"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Account",
+  "pages": [
+    "account-keys-metadata-no-secrets",
+    "plan-modules-limits-and-the-key-in-use",
+    "rotate-the-key-used-in-the-request",
+    "usage-per-day-and-route"
+  ]
+}

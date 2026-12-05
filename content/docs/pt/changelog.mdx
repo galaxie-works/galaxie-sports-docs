@@ -1,0 +1,42 @@
+---
+title: Changelog
+description: As mudanças da API pública, das mais novas para as mais antigas, e como o contrato muda.
+---
+
+## Como o contrato muda
+
+- **O `/v1` só cresce.** Rotas novas, parâmetros opcionais, campos na resposta, valores de enum, tópicos de
+  webhook e códigos de erro podem aparecer a qualquer momento. Ignore campos e valores que você não conhece, sem
+  falhar por causa deles.
+- **Nada é removido nem muda no lugar.** Remover uma rota, um parâmetro ou um campo, trocar um tipo ou tornar um
+  parâmetro obrigatório é conferido em toda mudança da API e bloqueado. Uma mudança incompatível vai para uma
+  versão nova (`/v2`), com seis meses em que as duas funcionam juntas.
+- **Obsolescência é avisada antes.** Um campo obsoleto aparece como `deprecated` na referência e continua
+  funcionando. Uma forma obsoleta de chamar a API responde com os cabeçalhos `Deprecation` e `Sunset`
+  ([RFC 9745](https://www.rfc-editor.org/rfc/rfc9745), [RFC 8594](https://www.rfc-editor.org/rfc/rfc8594))
+  até a data de corte, e entra aqui.
+
+## Dezembro de 2026
+
+### Em breve: `?key=` no stream para em 27/12/2026
+
+Abrir o stream em tempo real com a chave secreta na URL (`?key=`) está obsoleto desde 28/10/2026. A partir de
+27/12/2026, responde `401`. Peça um token de vida curta com `POST /v1/stream/token` e abra o stream com
+`?token=`, ou mande a chave no cabeçalho `x-galaxie-key`. Veja [Tempo real](/pt/realtime).
+
+### 04/12/2026
+
+- **Pacotes de cobertura.** `GET /v1/account` devolve `tenant.coverage`: as competições que o seu plano cobre, ou
+  `null` quando cobre tudo. Uma competição fora dele responde
+  [`403 COMPETITION_NOT_IN_PLAN`](/pt/errors/competition-not-in-plan).
+- **Destaques do anfitrião na Match Room.** A sala do chat, o stream e o feed trazem as mensagens destacadas pelo
+  anfitrião. Veja [Chat ao vivo](/pt/products/live-chat).
+- **Exemplos em todas as rotas.** Toda resposta na [referência](/pt/reference) tem um exemplo.
+- **Tudo em inglês.** Descrições, resumos e textos fixos da API estão em inglês, e nomes internos não aparecem
+  mais nas respostas nem no documento.
+- **Documento público.** O `/openapi.json` lista só as rotas públicas.
+
+### 03/12/2026
+
+- **Só Pontos.** `balance`, `balance_delta` e `balance_after` na carteira do torcedor estão obsoletos: repetem
+  os Pontos e saem numa versão futura. Leia `points`.

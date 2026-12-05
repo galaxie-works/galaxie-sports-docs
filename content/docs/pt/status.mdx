@@ -1,0 +1,29 @@
+---
+title: Status e níveis de serviço
+description: Onde ver se a API está no ar, e as metas com que a operamos.
+---
+
+## Página de status
+
+[status.galaxie.works](https://status.galaxie.works) mostra se a API está no ar, conferido de fora dos nossos
+servidores, com os incidentes e as manutenções. Inscreva-se lá para ser avisado.
+
+## Objetivos de nível de serviço
+
+Medimos a API contra estas metas, numa janela móvel de 28 dias. Elas descrevem como operamos o serviço; os
+compromissos que nos obrigam são os do seu contrato.
+
+| Objetivo | Meta |
+| --- | --- |
+| Disponibilidade: requisições às rotas `/v1` que não falham com erro do servidor (`5xx`), contando como falha o tempo em que a API está fora do ar | 99,5% |
+| Latência: requisições às rotas principais de partida, ao vivo, classificação e time respondidas em até 1 segundo | 99% |
+| Placar ao vivo: jogos em andamento atualizados dentro de dois intervalos de consulta | 99% dos minutos com jogo em andamento |
+| Dados diários: a sincronização diária do catálogo concluída nas últimas 26 horas | 99% |
+
+Erros do cliente não contam contra a disponibilidade: uma chave inválida, um recurso que não existe ou um `429`
+por passar do seu limite não são falhas do serviço. Caminhos desconhecidos e checagens de saúde ficam de fora.
+
+## Se algo parecer errado
+
+Confira primeiro a página de status. Se a API estiver no ar lá e você ainda vir erros, fale com o suporte
+informando a rota, o horário da requisição (com o fuso) e o `code` do erro no corpo da resposta.

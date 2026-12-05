@@ -1,0 +1,31 @@
+{
+  "title": "Fan",
+  "pages": [
+    "appeal-a-sanction",
+    "block-a-profile",
+    "change-visibility-and-favorite-team",
+    "delete-the-fan-s-profile",
+    "fan-profile-of-the-token",
+    "fan-s-latest-age-verification",
+    "fan-s-points-statement",
+    "fan-s-points-wallet",
+    "fan-sanctions",
+    "fan-token",
+    "fans-at-the-match-right-now",
+    "guardian-page-grant-or-refuse",
+    "guardian-page-read-the-request",
+    "guardian-page-revoke-consent",
+    "guardian-page-start-the-age-estimation",
+    "live-attendance-signal",
+    "profiles-the-fan-has-blocked",
+    "proof-of-the-guardian-s-consent-client-server",
+    "report-content-or-a-profile",
+    "request-the-guardian-s-consent",
+    "shopping-in-your-widget",
+    "shopping-official-products-of-a-team-national-team-competition",
+    "start-an-age-verification",
+    "the-fan-revokes-the-guardian-s-consent",
+    "the-fan-s-latest-consent-request",
+    "unblock-a-profile"
+  ]
+}

@@ -1,0 +1,29 @@
+---
+title: Status and service levels
+description: Where to see if the API is up, and the targets we run it against.
+---
+
+## Status page
+
+[status.galaxie.works](https://status.galaxie.works) shows whether the API is up, checked from outside our
+servers, with past incidents and maintenance windows. Subscribe there to be notified.
+
+## Service level objectives
+
+We measure the API against these targets over a rolling 28-day window. They describe how we run the service;
+the commitments in your contract are the ones that bind us.
+
+| Objective | Target |
+| --- | --- |
+| Availability: requests to `/v1` routes that don't fail with a server error (`5xx`), counting time the API is unreachable as failed | 99.5% |
+| Latency: requests to the main match, live, standings and team routes answered within 1 second | 99% |
+| Live score: games in progress updated within two polling intervals | 99% of the minutes with a game in progress |
+| Daily data: the daily sync of the catalog completed within the last 26 hours | 99% |
+
+Client errors don't count against availability: an invalid key, a missing resource or a `429` for going over
+your limit are not failures of the service. Unknown paths and health checks are left out.
+
+## If something looks wrong
+
+Check the status page first. If the API is up there and you still see errors, contact support with the route,
+the time of the request (with the time zone) and the error `code` from the response body.
