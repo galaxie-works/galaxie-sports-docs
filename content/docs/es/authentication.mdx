@@ -7,7 +7,7 @@ Toda solicitud lleva una clave. La clave define tu plan, módulos, mercados y l�
 
 ## Clave secreta
 
-Envía `x-galaxie-key: <tu clave>` en todas las rutas `/v1` y `/mirror`. Solo `/openapi.json` y la referencia
+Envía `x-galaxie-key: <tu clave>` en todas las rutas `/v1`. Solo `/openapi.json` y la referencia
 `/docs` son públicas. Sin clave, o con una inválida, la respuesta es [`401 INVALID_KEY`](/es/errors/invalid-key).
 
 | Ítem | Cómo funciona |
@@ -30,7 +30,7 @@ puede ir en el código del front-end porque:
 
 - solo funciona desde los orígenes que listas en `allowed_origins` al crearla; una solicitud desde otro origen, o
   sin `Origin` ni `Referer`, recibe [`403 ORIGIN_NOT_ALLOWED`](/es/errors/origin-not-allowed);
-- solo lee (`GET`) la API `/v1`. Escrituras, rutas de cuenta, `/v1/stream` y el espejo devuelven
+- solo lee (`GET`) la API `/v1`. Escrituras, rutas de cuenta y `/v1/stream` devuelven
   [`403 PUBLISHABLE_KEY_NOT_ALLOWED`](/es/errors/publishable-key-not-allowed).
 
 ## Consulta tu contrato

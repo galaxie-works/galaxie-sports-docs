@@ -73,9 +73,9 @@ export const ERRORS = [
   },
   {
     code: 'PUBLISHABLE_KEY_NOT_ALLOWED', status: 403,
-    en: { title: 'Not available for publishable keys', what: 'Publishable keys only make read requests (GET) to `/v1`. Writes, account, SSE and the mirror need the secret key.', fix: 'Call this route from your backend with the secret key.' },
-    es: { title: 'No disponible para clave publicable', what: 'Las claves publicables solo hacen lecturas (GET) en `/v1`. Escrituras, cuenta, SSE y el espejo requieren la clave secreta.', fix: 'Llama a esta ruta desde tu backend con la clave secreta.' },
-    pt: { title: 'Indisponível para chave publicável', what: 'A chave publicável só faz leituras (GET) em `/v1`. Escrita, conta, SSE e o espelho exigem a chave secreta.', fix: 'Chame esta rota do seu backend com a chave secreta.' },
+    en: { title: 'Not available for publishable keys', what: 'Publishable keys only make read requests (GET) to `/v1`. Writes, account routes and SSE need the secret key.', fix: 'Call this route from your backend with the secret key.' },
+    es: { title: 'No disponible para clave publicable', what: 'Las claves publicables solo hacen lecturas (GET) en `/v1`. Escrituras, rutas de cuenta y SSE requieren la clave secreta.', fix: 'Llama a esta ruta desde tu backend con la clave secreta.' },
+    pt: { title: 'Indisponível para chave publicável', what: 'A chave publicável só faz leituras (GET) em `/v1`. Escrita, rotas de conta e SSE exigem a chave secreta.', fix: 'Chame esta rota do seu backend com a chave secreta.' },
   },
   {
     code: 'NOT_FOUND', status: 404,

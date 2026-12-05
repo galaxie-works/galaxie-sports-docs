@@ -10,7 +10,7 @@ La misma clave llega a todo lo que incluye tu plan. Los planes y sus precios est
 
 | Módulo | Identificador | Qué libera |
 | --- | --- | --- |
-| Core Data | `core_data` | Catálogo, agenda, eventos, equipos, personas, estadios, contexto de la competición, marcador, estado e incidencias en tiempo real, y el espejo compatible |
+| Core Data | `core_data` | Catálogo, agenda, eventos, equipos, personas, estadios, contexto de la competición, y marcador, estado e incidencias en tiempo real |
 | Dónde ver | `where_to_watch` | Opciones de transmisión confirmadas por evento y país, más el tópico `where_to_watch.changed` |
 | Semántica | `semantic` | Identidad del equipo (apodos, hinchada, cánticos), clásicos con historial, rivales, glosario y microcopy por mercado |
 | Live Intelligence | `live_intelligence` | Previa y resumen generados a partir de los hechos (con fuentes), más el tópico `event.context_published` |
@@ -42,7 +42,7 @@ panel. Sin el módulo, sus rutas responden [`403 MODULE_NOT_IN_PLAN`](/es/errors
 | Situación | Respuesta |
 | --- | --- |
 | Ruta de un módulo que no licenciaste | [`403 MODULE_NOT_IN_PLAN`](/es/errors/module-not-in-plan) |
-| Deporte fuera de tu contrato (agenda, espejo, stream) | [`403 MODULE_NOT_IN_PLAN`](/es/errors/module-not-in-plan) |
+| Deporte fuera de tu contrato (agenda, stream) | [`403 MODULE_NOT_IN_PLAN`](/es/errors/module-not-in-plan) |
 | País fuera de tus mercados (por ejemplo, dónde ver) | [`403 MARKET_NOT_IN_PLAN`](/es/errors/market-not-in-plan) |
 | Tópico de tiempo real de un módulo que no licenciaste | Queda fuera de la lista por defecto; `403 MODULE_NOT_IN_PLAN` si lo pides en `?topics=` |
 
