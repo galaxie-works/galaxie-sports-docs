@@ -69,7 +69,9 @@ The Galaxie widgets take a `baseUrl`. Point it at your proxy and leave the publi
 calls your backend, which adds the secret key.
 
 ```tsx
-<GalaxieMatchCard baseUrl="https://your-backend.example.com/api/galaxie" eventId={eventId} />
+<GalaxieWidgetProvider baseUrl="https://your-backend.example.com/api/galaxie">
+  <MatchCard eventId={eventId} />
+</GalaxieWidgetProvider>
 ```
 
 For a WebView in a phone or TV app, load a page from your own site that embeds the widgets; that page has an

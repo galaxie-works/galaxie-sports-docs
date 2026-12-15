@@ -69,7 +69,9 @@ Os widgets da Galaxie aceitam `baseUrl`. Aponte para o seu proxy e deixe a chave
 o seu backend, que acrescenta a chave secreta.
 
 ```tsx
-<GalaxieMatchCard baseUrl="https://seu-backend.example.com/api/galaxie" eventId={eventId} />
+<GalaxieWidgetProvider baseUrl="https://seu-backend.example.com/api/galaxie">
+  <MatchCard eventId={eventId} />
+</GalaxieWidgetProvider>
 ```
 
 Numa WebView de app de celular ou de TV, abra uma página do seu site que tenha os widgets; essa página tem origem
