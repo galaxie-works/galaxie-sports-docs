@@ -1,0 +1,188 @@
+---
+title: Widgets em TVs e apps
+description: Abra qualquer widget numa smart TV, numa TV box Android ou num app de celular pela página hospedada, no tamanho certo para ver a 3 metros, e deixe o seu app reagir quando a pessoa escolhe um jogo, um canal ou um vídeo.
+---
+
+Os widgets que você monta no **Builder** também rodam fora de sites. Cada widget tem uma **página hospedada** que abre
+numa WebView (Android TV, Google TV, Fire TV com Fire OS, apps Android e iOS), num iframe na página de um parceiro e em
+apps de smart TV. Os mesmos parâmetros de exibição valem na página hospedada, no embed HTML e no componente React.
+
+## A página hospedada
+
+```text
+https://platform.galaxiesports.com/w/<id do widget>?key=gs_pk_live_…&display=tv
+```
+
+A página mostra só o widget, em tela cheia, sem a moldura do site. O parâmetro que você não passar vale o que foi salvo
+no Builder. Valor inválido é ignorado.
+
+| Parâmetro | Valores | O que faz |
+| --- | --- | --- |
+| `key` | Sua chave publicável | Obrigatório. Veja [Libere a página hospedada na sua chave](#libere-a-página-hospedada-na-sua-chave). |
+| `event-id`, `team-id`, `competition-id`, `person-id` | IDs | O jogo, o time, a competição ou a pessoa. |
+| `locale`, `market` | `en`, `es`, `pt-BR`, `fr` / país ISO | Idioma e o mercado dos canais. |
+| `display` | `web` (padrão), `mobile`, `tv` | Preset de tela. `tv` aumenta tudo 1,7× para ler a 3 metros e põe margem segura de 5% em cada borda. |
+| `scale` | `0.5` a `4` | Ajuste fino do tamanho. Vale mais que o preset. |
+| `transparent` | presente, `true`, `false` | Sem fundo nem borda no cartão, para o widget ficar sobre o seu fundo ou vídeo. |
+| `refresh` | `auto`, `off` ou segundos (≥ 10) | `off` para a atualização automática; um número é o intervalo mínimo entre elas. |
+| `primary-color` | `#rrggbb` | Só a cor principal, por cima do tema salvo. |
+| `navigation` | `widget` (padrão), `app` | Com `app`, o widget nunca abre link nem toca vídeo sozinho: só avisa o seu app (veja [Ações](#ações)). |
+
+O parâmetro se chama `display`, e não `screen`, porque `screen` é o id da Screen no `<galaxie-screen>`.
+
+No embed HTML, os mesmos nomes são atributos:
+
+```html
+<galaxie-widget widget="<id do widget>" key="gs_pk_live_…" display="tv" transparent refresh="60"></galaxie-widget>
+```
+
+No React, vão na prop `display` do `GalaxieWidgetProvider`:
+
+```tsx
+<GalaxieWidgetProvider baseUrl={api} publishableKey={key} theme={theme} locale="pt-BR" display={{ screen: 'tv' }}>
+```
+
+### Libere a página hospedada na sua chave
+
+A chave publicável só funciona nas origens que você cadastrou. Acrescente `https://platform.galaxiesports.com` às
+origens da chave que você usa em TVs e apps. Para revogar, basta tirar a origem.
+
+## Ações
+
+O widget avisa o seu app quando a pessoa escolhe algo, e o app decide o que fazer: ir ao canal do jogo no seu guia de
+programação, abrir o seu player, mostrar uma tela de detalhe.
+
+| Ação | Quando | Dados principais |
+| --- | --- | --- |
+| `game_selected` | Um jogo numa lista | `event_id`, `sport`, `starts_at`, `status`, `competition`, `home`, `away` |
+| `channel_selected` | Um canal em onde assistir | `event_id`, `channel_id`, `channel_name`, `operator_channel`, `url` |
+| `video_selected` | Um vídeo relacionado | `video_id`, `title`, `url`, `event_id` |
+| `loaded` | O widget terminou de carregar | — |
+| `error` | O widget não conseguiu carregar | `status`, `code` |
+
+Toda mensagem vem no mesmo envelope:
+
+```json
+{
+  "source": "galaxie-sports",
+  "version": 1,
+  "type": "channel_selected",
+  "widget": { "id": "<id do widget>", "kind": "where_to_watch" },
+  "data": {
+    "event_id": "…",
+    "channel_id": "…",
+    "channel_name": "SporTV",
+    "operator_channel": { "id": "sportv-hd", "number": "39" },
+    "url": null
+  }
+}
+```
+
+`operator_channel` é o canal na sua grade (id e número no seu guia), preenchido quando a sua lista de canais está
+confirmada no portal. Use-o para ir direto ao canal. Confira o `source` antes de confiar numa mensagem e ignore os tipos
+que você não trata: tipos novos podem chegar dentro da versão 1.
+
+Use `navigation=app` quando o seu app cuida da navegação. Jogos, canais e vídeos sem link viram botões que recebem foco,
+e nada abre dentro da WebView.
+
+## Android TV, Google TV e Fire TV (Fire OS)
+
+Esses aparelhos rodam Android, então a página hospedada abre numa `WebView`. As ações chegam por uma interface
+JavaScript chamada `GalaxieBridge`:
+
+```kotlin
+class GalaxieBridge(private val onAction: (JSONObject) -> Unit) {
+    @JavascriptInterface
+    fun postMessage(json: String) {
+        val action = JSONObject(json)
+        if (action.optString("source") == "galaxie-sports") onAction(action)
+    }
+}
+
+webView.settings.javaScriptEnabled = true
+webView.settings.domStorageEnabled = true
+webView.setBackgroundColor(Color.TRANSPARENT) // com transparent=true
+webView.addJavascriptInterface(GalaxieBridge { action ->
+    runOnUiThread {
+        when (action.getString("type")) {
+            "channel_selected" -> tuneTo(action.getJSONObject("data").optJSONObject("operator_channel"))
+            "game_selected" -> openGame(action.getJSONObject("data").getString("event_id"))
+        }
+    }
+}, "GalaxieBridge")
+webView.loadUrl("https://platform.galaxiesports.com/w/$widgetId?key=$key&display=tv&navigation=app")
+```
+
+O método da interface roda numa thread de fundo: volte à thread da interface antes de mexer nas views. Deixe a WebView
+focável para o direcional do controle chegar ao widget.
+
+## Apps Android (Kotlin)
+
+Igual à Android TV, com `display=mobile` (ou sem `display`). Carregue só endereços da Galaxie nessa WebView: a interface
+`GalaxieBridge` fica visível para qualquer página que ela abrir.
+
+## Apps iOS (Swift, WKWebView)
+
+As ações chegam por um script message handler chamado `galaxie`:
+
+```swift
+final class GalaxieHandler: NSObject, WKScriptMessageHandler {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let action = message.body as? [String: Any],
+              action["source"] as? String == "galaxie-sports",
+              let type = action["type"] as? String else { return }
+        let data = action["data"] as? [String: Any]
+        switch type {
+        case "video_selected": playInMyPlayer(data?["url"] as? String)
+        case "game_selected": openGame(data?["event_id"] as? String)
+        default: break
+        }
+    }
+}
+
+let config = WKWebViewConfiguration()
+config.userContentController.add(GalaxieHandler(), name: "galaxie")
+let webView = WKWebView(frame: .zero, configuration: config)
+webView.isOpaque = false // com transparent=true
+webView.load(URLRequest(url: URL(string: "https://platform.galaxiesports.com/w/\(widgetId)?key=\(key)&navigation=app")!))
+```
+
+`message.body` já chega como objeto. Tire o handler quando a tela sair
+(`removeScriptMessageHandler(forName: "galaxie")`) para não segurar a memória.
+
+A Apple TV (tvOS) não tem WebView: use o pacote React Native.
+
+## Apps React Native (react-native-webview)
+
+```tsx
+<WebView
+  source={{ uri: `https://platform.galaxiesports.com/w/${widgetId}?key=${key}&navigation=app` }}
+  onMessage={(e) => {
+    const action = JSON.parse(e.nativeEvent.data);
+    if (action.source !== 'galaxie-sports') return;
+    if (action.type === 'game_selected') navigation.navigate('Game', { id: action.data.event_id });
+  }}
+/>
+```
+
+Para telas desenhadas de forma nativa (sem WebView), use o pacote `@galaxie/widgets-native`.
+
+## Iframes em páginas de parceiros
+
+A página hospedada abre em iframe de qualquer origem. As ações chegam por `postMessage` à janela pai:
+
+```js
+window.addEventListener('message', (e) => {
+  if (e.origin !== 'https://platform.galaxiesports.com' || e.data?.source !== 'galaxie-sports') return;
+  console.log(e.data.type, e.data.data);
+});
+```
+
+No embed HTML (sem iframe), escute o evento DOM `galaxie:action` no elemento ou no documento; a ação vem em
+`event.detail`.
+
+## Apps nativos sem WebView
+
+Apps que desenham os widgets de forma nativa (React Native, Kotlin, Swift) não mandam a origem de um site, então a chave
+publicável não serve. Busque os dados no seu servidor com a chave secreta e repasse ao app; nunca leve a chave secreta
+dentro do app.
