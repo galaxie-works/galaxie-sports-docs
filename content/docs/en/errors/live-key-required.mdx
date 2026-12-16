@@ -1,0 +1,26 @@
+---
+title: "LIVE_KEY_REQUIRED"
+description: "Live key required"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**HTTP status:** `403`
+
+## What it means
+
+Test keys use the same data as production, so they cannot change what your live widgets serve (for example, publishing a widget configuration).
+
+## How to fix it
+
+Send this write with the live secret key, from your backend.
+
+## Example
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/live-key-required",
+  "status": 403,
+  "code": "LIVE_KEY_REQUIRED"
+}
+```
