@@ -1,0 +1,26 @@
+---
+title: "LIVE_KEY_REQUIRED"
+description: "Exige chave de produção"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Status HTTP:** `403`
+
+## O que significa
+
+As chaves de teste usam os mesmos dados da produção, então não podem mudar o que os seus widgets servem no ar (por exemplo, publicar a configuração de um widget).
+
+## Como resolver
+
+Envie esta escrita com a chave secreta de produção, do seu backend.
+
+## Exemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/live-key-required",
+  "status": 403,
+  "code": "LIVE_KEY_REQUIRED"
+}
+```

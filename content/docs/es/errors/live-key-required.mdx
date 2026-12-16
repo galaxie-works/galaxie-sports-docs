@@ -1,0 +1,26 @@
+---
+title: "LIVE_KEY_REQUIRED"
+description: "Requiere clave de producción"
+---
+
+{/* gerado por scripts/gen-errors.mjs a partir de data/errors.mjs; não edite à mão */}
+
+**Estado HTTP:** `403`
+
+## Qué significa
+
+Las claves de prueba usan los mismos datos que producción, así que no pueden cambiar lo que sirven tus widgets en vivo (por ejemplo, publicar una configuración de widget).
+
+## Cómo resolverlo
+
+Envía esta escritura con la clave secreta de producción, desde tu backend.
+
+## Ejemplo
+
+```json
+{
+  "type": "https://docs.galaxiesports.com/errors/live-key-required",
+  "status": 403,
+  "code": "LIVE_KEY_REQUIRED"
+}
+```

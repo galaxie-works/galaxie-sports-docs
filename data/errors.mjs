@@ -78,6 +78,12 @@ export const ERRORS = [
     pt: { title: 'Indisponível para chave publicável', what: 'A chave publicável só faz leituras (GET) em `/v1`. Escrita, rotas de conta e SSE exigem a chave secreta.', fix: 'Chame esta rota do seu backend com a chave secreta.' },
   },
   {
+    code: 'LIVE_KEY_REQUIRED', status: 403,
+    en: { title: 'Live key required', what: 'Test keys use the same data as production, so they cannot change what your live widgets serve (for example, publishing a widget configuration).', fix: 'Send this write with the live secret key, from your backend.' },
+    es: { title: 'Requiere clave de producción', what: 'Las claves de prueba usan los mismos datos que producción, así que no pueden cambiar lo que sirven tus widgets en vivo (por ejemplo, publicar una configuración de widget).', fix: 'Envía esta escritura con la clave secreta de producción, desde tu backend.' },
+    pt: { title: 'Exige chave de produção', what: 'As chaves de teste usam os mesmos dados da produção, então não podem mudar o que os seus widgets servem no ar (por exemplo, publicar a configuração de um widget).', fix: 'Envie esta escrita com a chave secreta de produção, do seu backend.' },
+  },
+  {
     code: 'NOT_FOUND', status: 404,
     en: { title: 'Not found', what: 'The entity or the route does not exist, or the entity was removed from the catalog.', fix: 'Check the ID or slug. IDs are stable UUIDs; slugs can change, so store the ID.' },
     es: { title: 'No encontrado', what: 'La entidad o la ruta no existe, o la entidad salió del catálogo.', fix: 'Revisa el ID o el slug. Los ID son UUID estables; los slugs pueden cambiar, así que guarda el ID.' },
