@@ -1,0 +1,91 @@
+---
+title: Apps nativas y de TV
+description: Obtenga los datos desde su servidor con la clave secreta y entréguelos a su app.
+---
+
+La clave publicable solo funciona desde los orígenes que usted registra, y la clave secreta nunca puede ir dentro
+de una app: cualquiera la saca del paquete. Una app que llama a la API directamente, sin `Origin`, recibe
+[`403 ORIGIN_NOT_ALLOWED`](/es/errors/origin-not-allowed).
+
+El camino recomendado para apps es su propio servidor. Su backend llama a Galaxie con la clave secreta y entrega la
+respuesta a la app, igual que ya entrega el resto de su contenido. Los widgets nativos también aceptan una clave
+publicable con un `origin` registrado (vea [Widgets en la app](#widgets-en-la-app)), pero el servidor mantiene cada
+llamada bajo su control: su caché, su límite de solicitudes y la sesión de su app.
+
+```text
+App (celular o TV)  →  su backend (/api/galaxie/*)  →  api.galaxiesports.com (x-galaxie-key)
+```
+
+## Ejemplo de proxy
+
+Un handler con `Request` y `Response` estándar, que funciona como route handler de Next.js, Cloudflare Worker o
+cualquier runtime con `fetch`. Solo reenvía lecturas, solo a las rutas que usted permite, y la clave queda en el
+servidor.
+
+```ts
+const GALAXIE = 'https://api.galaxiesports.com';
+const ALLOWED = [/^\/v1\/events(\/|$)/, /^\/v1\/competitions(\/|$)/, /^\/v1\/teams(\/|$)/];
+
+export async function GET(request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/^\/api\/galaxie/, '');
+  if (!ALLOWED.some((re) => re.test(path))) return new Response('Not found', { status: 404 });
+
+  const upstream = await fetch(`${GALAXIE}${path}${url.search}`, {
+    headers: {
+      'x-galaxie-key': process.env.GALAXIE_KEY!, // clave secreta, solo en el servidor (en un Cloudflare Worker, léala de env)
+      // el idioma de la app; sin él, la API responde en el idioma predeterminado de su cuenta
+      ...(request.headers.get('accept-language')
+        ? { 'accept-language': request.headers.get('accept-language')! }
+        : {}),
+      ...(request.headers.get('if-none-match')
+        ? { 'if-none-match': request.headers.get('if-none-match')! }
+        : {}),
+    },
+  });
+
+  // reenvía cuerpo, estado y encabezados de caché; nunca la clave
+  const headers = new Headers();
+  for (const h of ['content-type', 'cache-control', 'etag']) {
+    const v = upstream.headers.get(h);
+    if (v) headers.set(h, v);
+  }
+  // la respuesta cambia con el idioma: la caché compartida debe separarla por Accept-Language
+  headers.set('vary', [upstream.headers.get('vary'), 'Accept-Language'].filter(Boolean).join(', '));
+  return new Response(upstream.body, { status: upstream.status, headers });
+}
+```
+
+Ajuste `ALLOWED` a las rutas que su app usa (vea la [referencia de la API](https://api.galaxiesports.com/docs)). Si usa los widgets a través del proxy, permita también `/v1/widgets/views`, que cuenta las vistas de los widgets.
+
+## Buenas prácticas
+
+- **Use caché de su lado.** Las respuestas traen `Cache-Control` y `ETag`; envíe `If-None-Match` y reciba `304`
+  sin cuerpo. Una caché compartida (CDN o memoria) delante del proxy absorbe el pico de un partido grande: miles
+  de personas en la app se vuelven pocas llamadas a Galaxie. Separe la caché también por idioma (el proxy envía
+  `Vary: Accept-Language`), o la respuesta de un idioma llega a quien usa otro.
+- **Proteja el proxy como cualquier API suya.** Solo `GET`, solo las rutas permitidas, su propio límite de
+  solicitudes y, si el contenido es para usuarios con sesión, la sesión de su app.
+- **Guarde la clave secreta en un almacén de secretos** y rótela con
+  [`POST /v1/account/keys/rotate`](/es/authentication#rotación-sin-interrupción). Use una clave `gs_test_` mientras
+  desarrolla.
+- **Reenvíe los errores.** Mantenga el estado y el cuerpo del error, para que la app muestre el mensaje correcto
+  ([errores](/es/errors)).
+
+## Widgets en la app
+
+- **App nativa (celular o TV):** los widgets nativos (`@galaxie/widgets-native`, React Native, con el preset `tv` para
+  Android TV, Fire TV y Apple TV) vienen con el contrato. Apunte `baseUrl` a su proxy y no pase la clave publicable:
+  el widget llama a su backend, que agrega la clave secreta.
+
+  ```tsx
+  <GalaxieNativeProvider baseUrl="https://su-backend.example.com/api/galaxie" preset="tv" locale="es">
+    <MatchCard eventId={eventId} />
+  </GalaxieNativeProvider>
+  ```
+
+  Sin proxy, pase una `publishableKey` y un `origin` registrado en esa clave (por ejemplo `https://app.sumarca.com`);
+  el widget lo envía en el header `Origin`.
+
+- **WebView:** abra una página de su propio sitio con los widgets web y una clave publicable registrada para ese
+  sitio. La página tiene origen, así que no hace falta nada más.

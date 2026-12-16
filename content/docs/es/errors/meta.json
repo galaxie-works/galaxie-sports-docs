@@ -14,6 +14,7 @@
     "competition-not-in-plan",
     "origin-not-allowed",
     "publishable-key-not-allowed",
+    "live-key-required",
     "not-found",
     "fan-age-restricted",
     "conflict",
