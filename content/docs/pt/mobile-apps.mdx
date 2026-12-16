@@ -45,6 +45,8 @@ export async function GET(request: Request): Promise<Response> {
     const v = upstream.headers.get(h);
     if (v) headers.set(h, v);
   }
+  // a resposta muda com o idioma: o cache compartilhado precisa separar por Accept-Language
+  headers.set('vary', [upstream.headers.get('vary'), 'Accept-Language'].filter(Boolean).join(', '));
   return new Response(upstream.body, { status: upstream.status, headers });
 }
 ```
@@ -55,7 +57,8 @@ Ajuste `ALLOWED` às rotas que o seu app usa (veja a [referência da API](https:
 
 - **Faça cache do seu lado.** As respostas trazem `Cache-Control` e `ETag`; mande `If-None-Match` e receba `304`
   sem corpo. Um cache compartilhado (CDN ou memória) na frente do proxy absorve o pico de um jogo grande: milhares
-  de pessoas no app viram poucas chamadas à Galaxie.
+  de pessoas no app viram poucas chamadas à Galaxie. Separe o cache também por idioma (o proxy manda
+  `Vary: Accept-Language`), senão a resposta de um idioma chega a quem usa outro.
 - **Proteja o proxy como qualquer API sua.** Só `GET`, só os caminhos liberados, o seu limite de requisições e,
   se o conteúdo for para quem está logado, a sessão do seu app.
 - **Guarde a chave secreta num cofre de segredos** e gire com

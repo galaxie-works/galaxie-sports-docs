@@ -45,6 +45,8 @@ export async function GET(request: Request): Promise<Response> {
     const v = upstream.headers.get(h);
     if (v) headers.set(h, v);
   }
+  // the response depends on the language: a shared cache must key it by Accept-Language
+  headers.set('vary', [upstream.headers.get('vary'), 'Accept-Language'].filter(Boolean).join(', '));
   return new Response(upstream.body, { status: upstream.status, headers });
 }
 ```
@@ -55,7 +57,8 @@ Adjust `ALLOWED` to the routes your app actually uses (see the [API reference](h
 
 - **Cache on your side.** Responses carry `Cache-Control` and `ETag`; send `If-None-Match` and you get `304`
   without a body. A shared cache (CDN or memory) in front of the proxy absorbs the peak of a big match, so
-  thousands of app users become a handful of calls to Galaxie.
+  thousands of app users become a handful of calls to Galaxie. Key the cache by language too (the proxy sends
+  `Vary: Accept-Language`), or one language's response reaches users of another.
 - **Protect the proxy like any API of yours.** Only `GET`, only the paths you allow, your own rate limit and,
   if the content is for signed-in users, your own app session.
 - **Keep the secret key in a secret store** and rotate it with
