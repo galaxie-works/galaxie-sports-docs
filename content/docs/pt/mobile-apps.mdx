@@ -3,12 +3,14 @@ title: Apps nativos e de TV
 description: Busque os dados pelo seu servidor com a chave secreta e entregue ao seu app.
 ---
 
-A chave publicável só funciona nas origens de site que você cadastra, então um app nativo ou de TV, que não
-manda `Origin`, recebe [`403 ORIGIN_NOT_ALLOWED`](/errors/origin-not-allowed). A chave secreta também nunca
-pode ir dentro do app: qualquer pessoa a tira do pacote.
+A chave publicável só funciona nas origens que você cadastra, e a chave secreta nunca pode ir dentro do app:
+qualquer pessoa a tira do pacote. Um app que chama a API direto, sem `Origin`, recebe
+[`403 ORIGIN_NOT_ALLOWED`](/pt/errors/origin-not-allowed).
 
-O caminho para apps é o seu servidor. O seu backend chama a Galaxie com a chave secreta e repassa a resposta ao
-app, do mesmo jeito que você já entrega o resto do conteúdo dele.
+O caminho recomendado para apps é o seu servidor. O seu backend chama a Galaxie com a chave secreta e repassa a
+resposta ao app, do mesmo jeito que você já entrega o resto do conteúdo dele. Os widgets nativos também aceitam uma
+chave publicável com uma `origin` cadastrada (veja [Widgets no app](#widgets-no-app)), mas o servidor deixa cada
+chamada sob o seu controle: o seu cache, o seu limite de requisições e a sessão do seu app.
 
 ```text
 App (celular ou TV)  →  seu backend (/api/galaxie/*)  →  api.galaxiesports.com (x-galaxie-key)
@@ -31,8 +33,11 @@ export async function GET(request: Request): Promise<Response> {
 
   const upstream = await fetch(`${GALAXIE}${path}${url.search}`, {
     headers: {
-      'x-galaxie-key': process.env.GALAXIE_KEY!, // chave secreta, só no servidor
-      'accept-language': request.headers.get('accept-language') ?? 'pt-BR',
+      'x-galaxie-key': process.env.GALAXIE_KEY!, // chave secreta, só no servidor (num Cloudflare Worker, leia do env)
+      // o idioma do app; sem ele, a API responde no idioma padrão da sua conta
+      ...(request.headers.get('accept-language')
+        ? { 'accept-language': request.headers.get('accept-language')! }
+        : {}),
       ...(request.headers.get('if-none-match')
         ? { 'if-none-match': request.headers.get('if-none-match')! }
         : {}),
@@ -51,7 +56,7 @@ export async function GET(request: Request): Promise<Response> {
 }
 ```
 
-Ajuste `ALLOWED` às rotas que o seu app usa (veja a [referência da API](https://api.galaxiesports.com/docs)).
+Ajuste `ALLOWED` às rotas que o seu app usa (veja a [referência da API](https://api.galaxiesports.com/docs)). Se usar os widgets pelo proxy, libere também `/v1/widgets/views`, que conta as visualizações dos widgets.
 
 ## Boas práticas
 
@@ -62,20 +67,24 @@ Ajuste `ALLOWED` às rotas que o seu app usa (veja a [referência da API](https:
 - **Proteja o proxy como qualquer API sua.** Só `GET`, só os caminhos liberados, o seu limite de requisições e,
   se o conteúdo for para quem está logado, a sessão do seu app.
 - **Guarde a chave secreta num cofre de segredos** e gire com
-  [`POST /v1/account/keys/rotate`](/authentication#rotação-sem-queda). Use uma chave `gs_test_` enquanto
+  [`POST /v1/account/keys/rotate`](/pt/authentication#rotação-sem-queda). Use uma chave `gs_test_` enquanto
   desenvolve.
-- **Repasse os erros.** Mantenha o status e o corpo do erro, para o app mostrar a mensagem certa ([erros](/errors)).
+- **Repasse os erros.** Mantenha o status e o corpo do erro, para o app mostrar a mensagem certa ([erros](/pt/errors)).
 
 ## Widgets no app
 
-Os widgets da Galaxie aceitam `baseUrl`. Aponte para o seu proxy e deixe a chave publicável vazia: o widget chama
-o seu backend, que acrescenta a chave secreta.
+- **App nativo (celular ou TV):** os widgets nativos (`@galaxie/widgets-native`, React Native, com o preset `tv` para
+  Android TV, Fire TV e Apple TV) vêm com o contrato. Aponte `baseUrl` para o seu proxy e não passe a chave
+  publicável: o widget chama o seu backend, que acrescenta a chave secreta.
 
-```tsx
-<GalaxieWidgetProvider baseUrl="https://seu-backend.example.com/api/galaxie">
-  <MatchCard eventId={eventId} />
-</GalaxieWidgetProvider>
-```
+  ```tsx
+  <GalaxieNativeProvider baseUrl="https://seu-backend.example.com/api/galaxie" preset="tv" locale="pt-BR">
+    <MatchCard eventId={eventId} />
+  </GalaxieNativeProvider>
+  ```
 
-Numa WebView de app de celular ou de TV, abra uma página do seu site que tenha os widgets; essa página tem origem
-e pode usar também uma chave publicável cadastrada para ela.
+  Sem proxy, passe uma `publishableKey` e uma `origin` cadastrada nessa chave (ex.: `https://app.suamarca.com`); o
+  widget a manda no header `Origin`.
+
+- **WebView:** abra uma página do seu site com os widgets web e uma chave publicável cadastrada para esse site. A
+  página tem origem, então não precisa de mais nada.

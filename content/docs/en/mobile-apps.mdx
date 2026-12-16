@@ -3,12 +3,14 @@ title: Native and TV apps
 description: Fetch data through your own server with the secret key and hand it to your app.
 ---
 
-A publishable key only works from the website origins you register, so a native app or a TV app, which sends
-no `Origin`, gets [`403 ORIGIN_NOT_ALLOWED`](/errors/origin-not-allowed). The secret key can never ship inside
-an app either: anyone can pull it out of the package.
+A publishable key only works from the origins you register, and the secret key can never ship inside an app:
+anyone can pull it out of the package. An app that calls the API directly, without an `Origin`, gets
+[`403 ORIGIN_NOT_ALLOWED`](/errors/origin-not-allowed).
 
-The path for apps is your own server. Your backend calls Galaxie with the secret key and passes the response to
-your app, the same way you already serve the rest of its content.
+The recommended path for apps is your own server. Your backend calls Galaxie with the secret key and passes the
+response to your app, the same way you already serve the rest of its content. The native widgets also accept a
+publishable key with an `origin` you register (see [Widgets in the app](#widgets-in-the-app)), but the server
+keeps every call under your control: your cache, your rate limit and your app session.
 
 ```text
 App (phone or TV)  →  your backend (/api/galaxie/*)  →  api.galaxiesports.com (x-galaxie-key)
@@ -31,8 +33,11 @@ export async function GET(request: Request): Promise<Response> {
 
   const upstream = await fetch(`${GALAXIE}${path}${url.search}`, {
     headers: {
-      'x-galaxie-key': process.env.GALAXIE_KEY!, // secret key, server only
-      'accept-language': request.headers.get('accept-language') ?? 'en',
+      'x-galaxie-key': process.env.GALAXIE_KEY!, // secret key, server only (in a Cloudflare Worker, read it from env)
+      // the app's language; without it, the API answers in your account's default language
+      ...(request.headers.get('accept-language')
+        ? { 'accept-language': request.headers.get('accept-language')! }
+        : {}),
       ...(request.headers.get('if-none-match')
         ? { 'if-none-match': request.headers.get('if-none-match')! }
         : {}),
@@ -51,7 +56,7 @@ export async function GET(request: Request): Promise<Response> {
 }
 ```
 
-Adjust `ALLOWED` to the routes your app actually uses (see the [API reference](https://api.galaxiesports.com/docs)).
+Adjust `ALLOWED` to the routes your app actually uses (see the [API reference](https://api.galaxiesports.com/docs)). If you use the widgets through the proxy, also allow `/v1/widgets/views`, which counts widget views.
 
 ## Good practices
 
@@ -68,14 +73,18 @@ Adjust `ALLOWED` to the routes your app actually uses (see the [API reference](h
 
 ## Widgets in the app
 
-The Galaxie widgets take a `baseUrl`. Point it at your proxy and leave the publishable key empty: the widget
-calls your backend, which adds the secret key.
+- **Native app (phone or TV):** the native widgets (`@galaxie/widgets-native`, React Native, with a `tv` preset for
+  Android TV, Fire TV and Apple TV) come with the contract. Point `baseUrl` at your proxy and leave the publishable
+  key out: the widget calls your backend, which adds the secret key.
 
-```tsx
-<GalaxieWidgetProvider baseUrl="https://your-backend.example.com/api/galaxie">
-  <MatchCard eventId={eventId} />
-</GalaxieWidgetProvider>
-```
+  ```tsx
+  <GalaxieNativeProvider baseUrl="https://your-backend.example.com/api/galaxie" preset="tv" locale="en">
+    <MatchCard eventId={eventId} />
+  </GalaxieNativeProvider>
+  ```
 
-For a WebView in a phone or TV app, load a page from your own site that embeds the widgets; that page has an
-origin, so it can also use a publishable key registered for it.
+  Without a proxy, pass a `publishableKey` and an `origin` registered on that key (for example
+  `https://app.yourbrand.com`); the widget sends it in the `Origin` header.
+
+- **WebView:** load a page from your own website that embeds the web widgets with a publishable key registered for
+  that site. The page has an origin, so nothing else is needed.
