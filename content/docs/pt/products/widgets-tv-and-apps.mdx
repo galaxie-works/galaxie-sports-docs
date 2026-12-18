@@ -59,6 +59,7 @@ programação, abrir o seu player, mostrar uma tela de detalhe.
 | `video_selected` | Um vídeo relacionado | `video_id`, `title`, `url`, `event_id` |
 | `loaded` | O widget terminou de carregar | — |
 | `error` | O widget não conseguiu carregar | `status`, `code` |
+| `back` | Voltar no controle quando o widget já está no começo (sem detalhe aberto) | — |
 
 Toda mensagem vem no mesmo envelope:
 
@@ -115,6 +116,19 @@ webView.loadUrl("https://platform.galaxiesports.com/w/$widgetId?key=$key&display
 
 O método da interface roda numa thread de fundo: volte à thread da interface antes de mexer nas views. Deixe a WebView
 focável para o direcional do controle chegar ao widget.
+
+A tecla Voltar do controle não chega à página dentro da WebView: o Android entrega a tecla ao seu app. Repasse a tecla
+para a página e deixe o widget decidir; quando ele já está no começo, chega a ação `back` e o seu app volta à tela dele
+(ou fecha):
+
+```kotlin
+override fun onBackPressed() {
+    webView.evaluateJavascript(
+        "document.activeElement && document.activeElement.dispatchEvent(" +
+            "new KeyboardEvent('keydown', {key: 'GoBack', bubbles: true, cancelable: true}))", null)
+}
+// no GalaxieBridge: "back" -> finish() (ou a sua tela anterior)
+```
 
 ## Apps Android (Kotlin)
 

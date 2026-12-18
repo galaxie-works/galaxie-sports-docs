@@ -59,6 +59,7 @@ channel in your own programme guide, open your player, show a detail screen.
 | `video_selected` | A related video | `video_id`, `title`, `url`, `event_id` |
 | `loaded` | The widget finished loading | — |
 | `error` | The widget could not load | `status`, `code` |
+| `back` | Back on the remote when the widget is already at its start (no detail open) | — |
 
 Every message has the same envelope:
 
@@ -115,6 +116,19 @@ webView.loadUrl("https://platform.galaxiesports.com/w/$widgetId?key=$key&display
 
 The interface method runs on a background thread: switch to the UI thread before touching views. Keep the WebView
 focusable so the remote's D-pad reaches the widget.
+
+The remote's Back key does not reach the page inside the WebView: Android hands it to your app. Forward it to the page
+and let the widget decide; when the widget is already at its start, the `back` action arrives and your app goes back to
+its own screen (or closes):
+
+```kotlin
+override fun onBackPressed() {
+    webView.evaluateJavascript(
+        "document.activeElement && document.activeElement.dispatchEvent(" +
+            "new KeyboardEvent('keydown', {key: 'GoBack', bubbles: true, cancelable: true}))", null)
+}
+// in GalaxieBridge: "back" -> finish() (or your previous screen)
+```
 
 ## Android apps (Kotlin)
 
