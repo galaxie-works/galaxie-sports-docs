@@ -126,8 +126,10 @@ its own screen (or closes):
 ```kotlin
 override fun onBackPressed() {
     webView.evaluateJavascript(
-        "document.activeElement && document.activeElement.dispatchEvent(" +
-            "new KeyboardEvent('keydown', {key: 'GoBack', bubbles: true, cancelable: true}))", null)
+        "!document.activeElement || document.activeElement.dispatchEvent(" +
+            "new KeyboardEvent('keydown', {key: 'GoBack', bubbles: true, cancelable: true}))",
+    ) { result -> if (result != "false") finish() }
+    // if nothing on the page handled the key (loading, phones), the app takes over
 }
 // in GalaxieBridge: "back" -> finish() (or your previous screen)
 ```

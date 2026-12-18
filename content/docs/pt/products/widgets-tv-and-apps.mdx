@@ -126,8 +126,10 @@ para a página e deixe o widget decidir; quando ele já está no começo, chega 
 ```kotlin
 override fun onBackPressed() {
     webView.evaluateJavascript(
-        "document.activeElement && document.activeElement.dispatchEvent(" +
-            "new KeyboardEvent('keydown', {key: 'GoBack', bubbles: true, cancelable: true}))", null)
+        "!document.activeElement || document.activeElement.dispatchEvent(" +
+            "new KeyboardEvent('keydown', {key: 'GoBack', bubbles: true, cancelable: true}))",
+    ) { result -> if (result != "false") finish() }
+    // se ninguém na página tratou a tecla (carregando, celular), o app assume
 }
 // no GalaxieBridge: "back" -> finish() (ou a sua tela anterior)
 ```
