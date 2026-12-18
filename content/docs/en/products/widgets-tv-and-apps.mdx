@@ -61,6 +61,7 @@ channel in your own programme guide, open your player, show a detail screen.
 | `loaded` | The widget finished loading | — |
 | `error` | The widget could not load | `status`, `code` |
 | `back` | Back on the remote when the widget is already at its start (no detail open) | — |
+| `resized` | The widget height changed (hosted page only, not with `display=tv`) | `height`, in CSS pixels |
 
 Every message has the same envelope:
 
@@ -136,6 +137,20 @@ override fun onBackPressed() {
 Same as Android TV, with `display=mobile` (or no `display`). Load only Galaxie URLs in this WebView: the
 `GalaxieBridge` interface is visible to any page the WebView opens.
 
+### Automatic height
+
+Inside a scrolling screen, give the WebView an initial height and adjust it on the `resized` action. The height is in CSS
+pixels: multiply it by the screen density.
+
+```kotlin
+"resized" -> {
+    val height = action.getJSONObject("data").getInt("height")
+    webView.layoutParams = webView.layoutParams.apply {
+        this.height = (height * resources.displayMetrics.density).toInt()
+    }
+}
+```
+
 ## iOS apps (Swift, WKWebView)
 
 Actions arrive through a script message handler named `galaxie`:
@@ -165,6 +180,8 @@ webView.load(URLRequest(url: URL(string: "https://platform.galaxiesports.com/w/\
 `message.body` is already an object. Remove the handler when the view goes away
 (`removeScriptMessageHandler(forName: "galaxie")`) to avoid a retain cycle.
 
+For automatic height, handle `resized`: `data?["height"]` is already in points, the unit constraints use.
+
 Apple TV (tvOS) has no WebView: use the React Native package instead.
 
 ## React Native apps (react-native-webview)
@@ -191,6 +208,12 @@ window.addEventListener('message', (e) => {
   if (e.origin !== 'https://platform.galaxiesports.com' || e.data?.source !== 'galaxie-sports') return;
   console.log(e.data.type, e.data.data);
 });
+```
+
+To make the iframe follow the widget height, handle `resized` in the same place:
+
+```js
+if (e.data.type === 'resized') iframe.style.height = `${e.data.data.height}px`;
 ```
 
 On the HTML embed (no iframe), listen for the DOM event `galaxie:action` on the element or the document; the action is in

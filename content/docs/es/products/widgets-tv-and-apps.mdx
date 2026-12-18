@@ -62,6 +62,7 @@ programación, abrir tu reproductor, mostrar una pantalla de detalle.
 | `loaded` | El widget terminó de cargar | — |
 | `error` | El widget no pudo cargar | `status`, `code` |
 | `back` | Volver en el control cuando el widget ya está al inicio (sin detalle abierto) | — |
+| `resized` | Cambió la altura del widget (solo en la página alojada, fuera de `display=tv`) | `height`, en píxeles CSS |
 
 Todos los mensajes tienen el mismo formato:
 
@@ -137,6 +138,20 @@ override fun onBackPressed() {
 Igual que en Android TV, con `display=mobile` (o sin `display`). Carga solo direcciones de Galaxie en esa WebView: la
 interfaz `GalaxieBridge` queda visible para cualquier página que abra.
 
+### Altura automática
+
+Dentro de una pantalla con desplazamiento, dale a la WebView una altura inicial y ajústala con la acción `resized`. La
+altura viene en píxeles CSS: multiplícala por la densidad de la pantalla.
+
+```kotlin
+"resized" -> {
+    val height = action.getJSONObject("data").getInt("height")
+    webView.layoutParams = webView.layoutParams.apply {
+        this.height = (height * resources.displayMetrics.density).toInt()
+    }
+}
+```
+
 ## Apps iOS (Swift, WKWebView)
 
 Las acciones llegan por un script message handler llamado `galaxie`:
@@ -166,6 +181,8 @@ webView.load(URLRequest(url: URL(string: "https://platform.galaxiesports.com/w/\
 `message.body` ya llega como objeto. Quita el handler cuando la pantalla se cierre
 (`removeScriptMessageHandler(forName: "galaxie")`) para no retener memoria.
 
+Para la altura automática, trata `resized`: `data?["height"]` ya viene en puntos, la unidad de las constraints.
+
 Apple TV (tvOS) no tiene WebView: usa el paquete de React Native.
 
 ## Apps React Native (react-native-webview)
@@ -193,6 +210,12 @@ window.addEventListener('message', (e) => {
   if (e.origin !== 'https://platform.galaxiesports.com' || e.data?.source !== 'galaxie-sports') return;
   console.log(e.data.type, e.data.data);
 });
+```
+
+Para que el iframe siga la altura del widget, trata `resized` en el mismo lugar:
+
+```js
+if (e.data.type === 'resized') iframe.style.height = `${e.data.data.height}px`;
 ```
 
 En el embed HTML (sin iframe), escucha el evento DOM `galaxie:action` en el elemento o en el documento; la acción viene
