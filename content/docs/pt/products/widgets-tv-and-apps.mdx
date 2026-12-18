@@ -140,7 +140,8 @@ Igual à Android TV, com `display=mobile` (ou sem `display`). Carregue só ender
 ### Altura automática
 
 Dentro de uma tela com rolagem, dê à WebView uma altura inicial e ajuste pela ação `resized`. A altura vem em pixels CSS:
-multiplique pela densidade da tela.
+multiplique pela densidade da tela. Ponha a WebView num `LinearLayout` dentro do `ScrollView`, que ignora a altura do
+filho direto.
 
 ```kotlin
 "resized" -> {

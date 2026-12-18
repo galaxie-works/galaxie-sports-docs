@@ -140,7 +140,8 @@ Same as Android TV, with `display=mobile` (or no `display`). Load only Galaxie U
 ### Automatic height
 
 Inside a scrolling screen, give the WebView an initial height and adjust it on the `resized` action. The height is in CSS
-pixels: multiply it by the screen density.
+pixels: multiply it by the screen density. Put the WebView in a `LinearLayout` inside the `ScrollView`, which ignores
+the height of its direct child.
 
 ```kotlin
 "resized" -> {

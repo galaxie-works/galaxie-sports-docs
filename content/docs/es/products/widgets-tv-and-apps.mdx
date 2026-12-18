@@ -141,7 +141,8 @@ interfaz `GalaxieBridge` queda visible para cualquier página que abra.
 ### Altura automática
 
 Dentro de una pantalla con desplazamiento, dale a la WebView una altura inicial y ajústala con la acción `resized`. La
-altura viene en píxeles CSS: multiplícala por la densidad de la pantalla.
+altura viene en píxeles CSS: multiplícala por la densidad de la pantalla. Pon la WebView en un `LinearLayout` dentro del
+`ScrollView`, que ignora la altura de su hijo directo.
 
 ```kotlin
 "resized" -> {
