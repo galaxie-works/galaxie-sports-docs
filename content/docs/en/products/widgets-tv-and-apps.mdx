@@ -1,0 +1,202 @@
+---
+title: Widgets on TVs and apps
+description: Open any widget on a smart TV, an Android TV box or a mobile app through the hosted page, size it for a 3-metre viewing distance, and let your app react when the viewer picks a game, a channel or a video.
+---
+
+The widgets you build in the **Builder** also run outside websites. Each widget has a **hosted page** that opens in a
+WebView (Android TV, Google TV, Fire TV with Fire OS, Android and iOS apps), in an iframe on a partner page, and in
+smart TV apps. The same display parameters work on the hosted page, on the HTML embed and on the React component.
+
+## The hosted page
+
+```text
+https://platform.galaxiesports.com/w/<widget id>?key=gs_pk_live_…&display=tv
+```
+
+The page shows only the widget, full screen, with no site chrome. Parameters you leave out fall back to what you saved
+in the Builder. Invalid values are ignored.
+
+| Parameter | Values | What it does |
+| --- | --- | --- |
+| `key` | Your publishable key | Required. See [Allow the hosted page on your key](#allow-the-hosted-page-on-your-key). |
+| `event-id`, `team-id`, `competition-id`, `person-id` | IDs | The game, team, competition or person to show. |
+| `locale`, `market` | `en`, `es`, `pt-BR`, `fr` / ISO country | Language and the market for channels. |
+| `display` | `web` (default), `mobile`, `tv` | Screen preset. `tv` scales everything 1.7× for reading from 3 metres and adds a 5% safe margin on each edge. |
+| `scale` | `0.5` to `4` | Fine-tunes the size. Overrides the preset. |
+| `transparent` | present, `true`, `false` | No card background or border, so the widget sits over your own background or video. |
+| `refresh` | `auto`, `off` or seconds (≥ 10) | `off` stops automatic updates; a number is the minimum interval between them. |
+| `primary-color` | `#rrggbb` | Only the main colour, on top of your saved theme. |
+| `navigation` | `widget` (default), `app` | With `app`, the widget never opens a link or plays a video itself: it only tells your app (see [Actions](#actions)). |
+
+The parameter is called `display`, not `screen`, because `screen` is the Screen ID on `<galaxie-screen>`.
+
+On the HTML embed, the same names are attributes:
+
+```html
+<galaxie-widget widget="<widget id>" key="gs_pk_live_…" display="tv" transparent refresh="60"></galaxie-widget>
+```
+
+In React, they go in the `display` prop of `GalaxieWidgetProvider`:
+
+```tsx
+<GalaxieWidgetProvider baseUrl={api} publishableKey={key} theme={theme} locale="en" display={{ screen: 'tv' }}>
+```
+
+### Allow the hosted page on your key
+
+Your publishable key only works on the origins you registered. Add `https://platform.galaxiesports.com` to the allowed
+origins of the key you use on TVs and apps. You can revoke it at any time by removing the origin.
+
+## Actions
+
+The widget tells your app when the viewer picks something, so your app decides what happens next: tune to the game's
+channel in your own programme guide, open your player, show a detail screen.
+
+| Action | When | Main data |
+| --- | --- | --- |
+| `game_selected` | A game in a list | `event_id`, `sport`, `starts_at`, `status`, `competition`, `home`, `away` |
+| `channel_selected` | A channel in where to watch | `event_id`, `channel_id`, `channel_name`, `operator_channel`, `url` |
+| `video_selected` | A related video | `video_id`, `title`, `url`, `event_id` |
+| `loaded` | The widget finished loading | — |
+| `error` | The widget could not load | `status`, `code` |
+| `back` | Back on the remote when the widget is already at its start (no detail open) | — |
+
+Every message has the same envelope:
+
+```json
+{
+  "source": "galaxie-sports",
+  "version": 1,
+  "type": "channel_selected",
+  "widget": { "id": "<widget id>", "kind": "where_to_watch" },
+  "data": {
+    "event_id": "…",
+    "channel_id": "…",
+    "channel_name": "ESPN",
+    "operator_channel": { "id": "espn-hd", "number": "39" },
+    "url": null
+  }
+}
+```
+
+`operator_channel` is the channel in your own line-up (its ID and number in your guide), filled in when your channel
+list is confirmed in the portal. Use it to tune straight to the channel. Check `source` before trusting a message, and
+ignore types you don't handle: new types may be added within version 1.
+
+Use `navigation=app` when your app handles navigation. Games, channels and videos without a link then become focusable
+buttons, and nothing opens inside the WebView.
+
+## Android TV, Google TV and Fire TV (Fire OS)
+
+These devices run Android, so the hosted page opens in a `WebView`. Actions arrive through a JavaScript interface named
+`GalaxieBridge`:
+
+```kotlin
+class GalaxieBridge(private val onAction: (JSONObject) -> Unit) {
+    @JavascriptInterface
+    fun postMessage(json: String) {
+        val action = JSONObject(json)
+        if (action.optString("source") == "galaxie-sports") onAction(action)
+    }
+}
+
+webView.settings.javaScriptEnabled = true
+webView.settings.domStorageEnabled = true
+webView.setBackgroundColor(Color.TRANSPARENT) // with transparent=true
+webView.addJavascriptInterface(GalaxieBridge { action ->
+    runOnUiThread {
+        when (action.getString("type")) {
+            "channel_selected" -> tuneTo(action.getJSONObject("data").optJSONObject("operator_channel"))
+            "game_selected" -> openGame(action.getJSONObject("data").getString("event_id"))
+        }
+    }
+}, "GalaxieBridge")
+webView.loadUrl("https://platform.galaxiesports.com/w/$widgetId?key=$key&display=tv&navigation=app")
+```
+
+The interface method runs on a background thread: switch to the UI thread before touching views. Keep the WebView
+focusable so the remote's D-pad reaches the widget.
+
+The remote's Back key does not reach the page inside the WebView: Android hands it to your app. Forward it to the page
+and let the widget decide; when the widget is already at its start, the `back` action arrives and your app goes back to
+its own screen (or closes):
+
+```kotlin
+override fun onBackPressed() {
+    webView.evaluateJavascript(
+        "document.activeElement && document.activeElement.dispatchEvent(" +
+            "new KeyboardEvent('keydown', {key: 'GoBack', bubbles: true, cancelable: true}))", null)
+}
+// in GalaxieBridge: "back" -> finish() (or your previous screen)
+```
+
+## Android apps (Kotlin)
+
+Same as Android TV, with `display=mobile` (or no `display`). Load only Galaxie URLs in this WebView: the
+`GalaxieBridge` interface is visible to any page the WebView opens.
+
+## iOS apps (Swift, WKWebView)
+
+Actions arrive through a script message handler named `galaxie`:
+
+```swift
+final class GalaxieHandler: NSObject, WKScriptMessageHandler {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let action = message.body as? [String: Any],
+              action["source"] as? String == "galaxie-sports",
+              let type = action["type"] as? String else { return }
+        let data = action["data"] as? [String: Any]
+        switch type {
+        case "video_selected": playInMyPlayer(data?["url"] as? String)
+        case "game_selected": openGame(data?["event_id"] as? String)
+        default: break
+        }
+    }
+}
+
+let config = WKWebViewConfiguration()
+config.userContentController.add(GalaxieHandler(), name: "galaxie")
+let webView = WKWebView(frame: .zero, configuration: config)
+webView.isOpaque = false // with transparent=true
+webView.load(URLRequest(url: URL(string: "https://platform.galaxiesports.com/w/\(widgetId)?key=\(key)&navigation=app")!))
+```
+
+`message.body` is already an object. Remove the handler when the view goes away
+(`removeScriptMessageHandler(forName: "galaxie")`) to avoid a retain cycle.
+
+Apple TV (tvOS) has no WebView: use the React Native package instead.
+
+## React Native apps (react-native-webview)
+
+```tsx
+<WebView
+  source={{ uri: `https://platform.galaxiesports.com/w/${widgetId}?key=${key}&navigation=app` }}
+  onMessage={(e) => {
+    const action = JSON.parse(e.nativeEvent.data);
+    if (action.source !== 'galaxie-sports') return;
+    if (action.type === 'game_selected') navigation.navigate('Game', { id: action.data.event_id });
+  }}
+/>
+```
+
+For screens drawn natively (no WebView), use the `@galaxie/widgets-native` package.
+
+## Iframes on partner pages
+
+The hosted page can be framed by any origin. Actions arrive as `postMessage` to the parent window:
+
+```js
+window.addEventListener('message', (e) => {
+  if (e.origin !== 'https://platform.galaxiesports.com' || e.data?.source !== 'galaxie-sports') return;
+  console.log(e.data.type, e.data.data);
+});
+```
+
+On the HTML embed (no iframe), listen for the DOM event `galaxie:action` on the element or the document; the action is in
+`event.detail`.
+
+## Native apps without a WebView
+
+Apps that draw the widgets natively (React Native, Kotlin, Swift) don't send a website origin, so the publishable key
+does not apply. Fetch the data from your own server with your secret key and pass it to the app; never ship the secret
+key inside the app.
