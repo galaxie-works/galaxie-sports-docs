@@ -7,6 +7,8 @@ services:
     image: ghcr.io/galaxie-works/galaxie-sports-docs:${TAG_DOCS:-main}
     restart: unless-stopped
     mem_limit: 256m
+    security_opt:
+      - no-new-privileges:true
     environment:
       DOCS_DOMAIN: ${DOCS_DOMAIN:-docs.galaxiesports.com}
       CONSOLE_URL: ${CONSOLE_URL:-https://platform.galaxiesports.com}
