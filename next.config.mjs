@@ -18,10 +18,15 @@ const config = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         ],
       },
-      // Páginas HTML: a pré-renderizada sairia com `s-maxage` de um ano, e um cache no caminho a serviria sem passar pelo
-      // login (galaxie-sports#2293). Fora: /api, /_next e caminho com ponto (arquivos)
+      // O passe do login vem na URL de /auth/callback: a regra geral acima venceria o `no-referrer` da própria rota
       {
-        source: '/:path((?!(?:api|_next)/|.*\\..*).*)',
+        source: '/auth/:path*',
+        headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
+      },
+      // Páginas, dados de navegação (.rsc) e busca: a página pré-renderizada sairia com `s-maxage` de um ano, e um cache
+      // no caminho a serviria sem passar pelo login (galaxie-sports#2293). Fora: os arquivos do build em /_next
+      {
+        source: '/:path((?!_next/).*)',
         headers: [
           { key: 'Cache-Control', value: 'private, no-cache, no-store, max-age=0, must-revalidate' },
         ],
