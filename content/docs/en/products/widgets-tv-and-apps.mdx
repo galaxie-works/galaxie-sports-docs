@@ -26,6 +26,7 @@ in the Builder. Invalid values are ignored.
 | `transparent` | present, `true`, `false` | No card background or border, so the widget sits over your own background or video. |
 | `refresh` | `auto`, `off` or seconds (≥ 10) | `off` stops automatic updates; a number is the minimum interval between them. |
 | `primary-color` | `#rrggbb` | Only the main colour, on top of your saved theme. |
+| `page-size` | `1` to `50` | Items per page in today's games, the team schedule and the standings, on any screen. Without it, only `display=tv` has pages. |
 | `navigation` | `widget` (default), `app` | With `app`, the widget never opens a link or plays a video itself: it only tells your app (see [Actions](#actions)). |
 
 The parameter is called `display`, not `screen`, because `screen` is the Screen ID on `<galaxie-screen>`.
@@ -60,6 +61,7 @@ channel in your own programme guide, open your player, show a detail screen.
 | `loaded` | The widget finished loading | — |
 | `error` | The widget could not load | `status`, `code` |
 | `back` | Back on the remote when the widget is already at its start (no detail open) | — |
+| `resized` | The widget height changed (hosted page only, not with `display=tv`) | `height`, in CSS pixels |
 
 Every message has the same envelope:
 
@@ -124,8 +126,10 @@ its own screen (or closes):
 ```kotlin
 override fun onBackPressed() {
     webView.evaluateJavascript(
-        "document.activeElement && document.activeElement.dispatchEvent(" +
-            "new KeyboardEvent('keydown', {key: 'GoBack', bubbles: true, cancelable: true}))", null)
+        "!document.activeElement || document.activeElement.dispatchEvent(" +
+            "new KeyboardEvent('keydown', {key: 'GoBack', bubbles: true, cancelable: true}))",
+    ) { result -> if (result != "false") finish() }
+    // if nothing on the page handled the key (loading, phones), the app takes over
 }
 // in GalaxieBridge: "back" -> finish() (or your previous screen)
 ```
@@ -134,6 +138,21 @@ override fun onBackPressed() {
 
 Same as Android TV, with `display=mobile` (or no `display`). Load only Galaxie URLs in this WebView: the
 `GalaxieBridge` interface is visible to any page the WebView opens.
+
+### Automatic height
+
+Inside a scrolling screen, give the WebView an initial height and adjust it on the `resized` action. The height is in CSS
+pixels: multiply it by the screen density. Put the WebView in a `LinearLayout` inside the `ScrollView`, which ignores
+the height of its direct child.
+
+```kotlin
+"resized" -> {
+    val height = action.getJSONObject("data").getInt("height")
+    webView.layoutParams = webView.layoutParams.apply {
+        this.height = (height * resources.displayMetrics.density).toInt()
+    }
+}
+```
 
 ## iOS apps (Swift, WKWebView)
 
@@ -164,6 +183,8 @@ webView.load(URLRequest(url: URL(string: "https://platform.galaxiesports.com/w/\
 `message.body` is already an object. Remove the handler when the view goes away
 (`removeScriptMessageHandler(forName: "galaxie")`) to avoid a retain cycle.
 
+For automatic height, handle `resized`: `data?["height"]` is already in points, the unit constraints use.
+
 Apple TV (tvOS) has no WebView: use the React Native package instead.
 
 ## React Native apps (react-native-webview)
@@ -190,6 +211,12 @@ window.addEventListener('message', (e) => {
   if (e.origin !== 'https://platform.galaxiesports.com' || e.data?.source !== 'galaxie-sports') return;
   console.log(e.data.type, e.data.data);
 });
+```
+
+To make the iframe follow the widget height, handle `resized` in the same place:
+
+```js
+if (e.data.type === 'resized') iframe.style.height = `${e.data.data.height}px`;
 ```
 
 On the HTML embed (no iframe), listen for the DOM event `galaxie:action` on the element or the document; the action is in
