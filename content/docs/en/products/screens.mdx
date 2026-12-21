@@ -34,7 +34,8 @@ match's Screen. The carousel and the panel belong to your platform; Galaxie deli
 
 The widget display attributes (`locale`, `market`, `display`, `transparent`) also apply to the Screen.
 
-One panel is enough for every match: store the match id on each card and change `event-id` on click.
+One panel is enough for every match: store the match id on each card and change `event-id` on click. Without
+`event-id`, the Screen reports `event_not_found` on load: set the attribute on the first click.
 
 ```js
 card.addEventListener('click', () => {
@@ -62,7 +63,9 @@ The Screen tells the page what happened with events that bubble up to `document`
 | `galaxie:screen-ready` | The Screen drew the match | `screen`, `version`, `eventId` |
 | `galaxie:screen-tab` | The person opened a tab | `tab` and the match |
 | `galaxie:screen-error` | Missing or unknown match, or the Screen is not published | `reason`: `event_not_found`, `competition_not_found`, `team_not_found` or `screen_unavailable` |
-| `galaxie:screen-navigate` | On a competition or team Screen, the person opened a match | `openEventId` |
+| `galaxie:screen-navigate` | On a competition or team Screen, the person opened a match or went back to the list | `openEventId` (`null` on back) |
+
+On competition and team Screens, `detail` also has `competitionId` or `teamId`.
 
 ```js
 document.addEventListener('galaxie:screen-error', (e) => {

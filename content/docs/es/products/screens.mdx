@@ -35,6 +35,7 @@ de ese partido. El carrusel y el panel son de tu plataforma; Galaxie entrega el 
 Los atributos de visualización de los widgets (`locale`, `market`, `display`, `transparent`) también valen en la Screen.
 
 Un solo panel sirve para todos los partidos: guarda el id del partido en cada tarjeta y cambia `event-id` en el clic.
+Sin `event-id`, la Screen avisa `event_not_found` al cargar: pon el atributo en el primer clic.
 
 ```js
 tarjeta.addEventListener('click', () => {
@@ -51,7 +52,7 @@ GET /v1/events?sport=football&from=2026-12-14&to=2026-12-21&status=finished&mark
 x-galaxie-key: <clave secreta>
 ```
 
-Cada partido de la respuesta trae el `id`, los equipos y el marcador. Guarda el `id` junto al partido en tu grilla.
+Cada partido de la respuesta trae el `id`, los equipos y el marcador. Guarda el `id` junto al partido en tu programación.
 
 ## Eventos para tu página
 
@@ -62,7 +63,9 @@ La Screen avisa a la página con eventos que suben hasta el `document`:
 | `galaxie:screen-ready` | La Screen dibujó el partido | `screen`, `version`, `eventId` |
 | `galaxie:screen-tab` | La persona abrió una pestaña | `tab` y el partido |
 | `galaxie:screen-error` | Partido ausente o inexistente, o Screen sin publicar | `reason`: `event_not_found`, `competition_not_found`, `team_not_found` o `screen_unavailable` |
-| `galaxie:screen-navigate` | En una Screen de torneo o de equipo, la persona abrió un partido | `openEventId` |
+| `galaxie:screen-navigate` | En una Screen de torneo o de equipo, la persona abrió un partido o volvió a la lista | `openEventId` (`null` al volver) |
+
+En las Screens de torneo y de equipo, el `detail` trae también `competitionId` o `teamId`.
 
 ```js
 document.addEventListener('galaxie:screen-error', (e) => {

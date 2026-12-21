@@ -34,7 +34,8 @@ daquele jogo. O carrossel e o painel são da sua plataforma; a Galaxie entrega o
 
 Os atributos de exibição dos widgets (`locale`, `market`, `display`, `transparent`) também valem na Screen.
 
-Um painel só basta para todos os jogos: guarde o id do jogo em cada card e troque o `event-id` no clique.
+Um painel só basta para todos os jogos: guarde o id do jogo em cada card e troque o `event-id` no clique. Sem
+`event-id`, a Screen avisa `event_not_found` ao carregar: ponha o atributo só no primeiro clique.
 
 ```js
 card.addEventListener('click', () => {
@@ -62,7 +63,9 @@ A Screen avisa a página com eventos que sobem até o `document`:
 | `galaxie:screen-ready` | A Screen desenhou o jogo | `screen`, `version`, `eventId` |
 | `galaxie:screen-tab` | A pessoa abriu uma aba | `tab` e o jogo |
 | `galaxie:screen-error` | Jogo ausente ou inexistente, ou Screen não publicada | `reason`: `event_not_found`, `competition_not_found`, `team_not_found` ou `screen_unavailable` |
-| `galaxie:screen-navigate` | Numa Screen de campeonato ou de time, a pessoa abriu um jogo | `openEventId` |
+| `galaxie:screen-navigate` | Numa Screen de campeonato ou de time, a pessoa abriu um jogo ou voltou à lista | `openEventId` (`null` na volta) |
+
+Nas Screens de campeonato e de time, o `detail` traz também `competitionId` ou `teamId`.
 
 ```js
 document.addEventListener('galaxie:screen-error', (e) => {
