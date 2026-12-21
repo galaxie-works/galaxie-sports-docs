@@ -1,0 +1,84 @@
+---
+title: Screens
+description: Junte vários widgets numa tela só, com colunas e abas, e mostre o jogo que a pessoa escolheu com um snippet único que troca de jogo sem recarregar a página.
+---
+
+Uma **Screen** é uma tela montada no **Builder** com os widgets que você já tem: o placar no topo, colunas e um
+grupo de abas (minuto a minuto, estatísticas, escalações, pré-jogo). Você publica a Screen uma vez e mostra qualquer
+jogo nela, passando o id do jogo no snippet.
+
+O caso típico é um carrossel "O que passou": cada card é um jogo, e o clique abre um painel lateral com a Screen
+daquele jogo. O carrossel e o painel são da sua plataforma; a Galaxie entrega o conteúdo do painel.
+
+## Monte e publique
+
+1. No Builder, abra **Screens** e crie uma nova. O modelo **De jogo** já vem com o placar e as abas; você também pode
+   começar de uma tela vazia ou criar uma Screen **de campeonato** ou **de time**.
+2. Arraste widgets para as colunas e as abas e confira na prévia, com jogos de exemplo ou reais.
+3. Clique em **Publicar**. O snippet aparece com o id da Screen. Mudanças depois só vão ao ar quando você publica de
+   novo, e dá para voltar a uma versão anterior.
+
+## O snippet
+
+```html
+<galaxie-screen screen="<id da Screen>" event-id="<id do jogo>" key="gs_pk_live_…"></galaxie-screen>
+<script src="https://platform.galaxiesports.com/embed.js" async></script>
+```
+
+| Atributo | O que faz |
+| --- | --- |
+| `screen` | O id da Screen publicada. |
+| `event-id` | O jogo. Trocar o valor no mesmo elemento atualiza a Screen sem recarregar a página. |
+| `competition-id`, `team-id` | No lugar do `event-id`, para Screens de campeonato ou de time. |
+| `key` | Sua [chave publicável](/pt/authentication) de site, com o domínio da página. |
+
+Os atributos de exibição dos widgets (`locale`, `market`, `display`, `transparent`) também valem na Screen.
+
+Um painel só basta para todos os jogos: guarde o id do jogo em cada card e troque o `event-id` no clique. Sem
+`event-id`, a Screen avisa `event_not_found` ao carregar: ponha o atributo só no primeiro clique.
+
+```js
+card.addEventListener('click', () => {
+  document.querySelector('galaxie-screen').setAttribute('event-id', jogo.eventId);
+});
+```
+
+## Ache o id do jogo
+
+Pela API, **no seu servidor**, com a chave secreta (ela nunca vai para a página):
+
+```http
+GET /v1/events?sport=football&from=2026-12-14&to=2026-12-21&status=finished&market=BR
+x-galaxie-key: <chave secreta>
+```
+
+Cada jogo da resposta traz o `id`, os times e o placar. Guarde o `id` junto do jogo na sua grade.
+
+## Eventos para a sua página
+
+A Screen avisa a página com eventos que sobem até o `document`:
+
+| Evento | Quando | `detail` |
+| --- | --- | --- |
+| `galaxie:screen-ready` | A Screen desenhou o jogo | `screen`, `version`, `eventId` |
+| `galaxie:screen-tab` | A pessoa abriu uma aba | `tab` e o jogo |
+| `galaxie:screen-error` | Jogo ausente ou inexistente, ou Screen não publicada | `reason`: `event_not_found`, `competition_not_found`, `team_not_found` ou `screen_unavailable` |
+| `galaxie:screen-navigate` | Numa Screen de campeonato ou de time, a pessoa abriu um jogo ou voltou à lista | `openEventId` (`null` na volta) |
+
+Nas Screens de campeonato e de time, o `detail` traz também `competitionId` ou `teamId`.
+
+```js
+document.addEventListener('galaxie:screen-error', (e) => {
+  if (e.detail.reason === 'event_not_found') fecharPainel();
+});
+```
+
+## Como a Screen se comporta
+
+- **Aba sem dado some.** Se o jogo não tem escalação, a aba de escalações não aparece. Se todas as abas de um grupo
+  ficam vazias, o grupo some.
+- **Só a aba aberta atualiza.** As outras carregam uma vez, para saber se têm dado, e ficam paradas até a pessoa abrir.
+- **Colunas seguem a largura do painel**, não a da janela: num painel lateral estreito, viram uma coluna só.
+- **Erro de um bloco fica no bloco.** Um aviso só aparece quando o jogo não existe.
+- **Uma abertura conta uma visualização da Screen**, seja qual for o número de blocos e de abas.
+- As abas funcionam pelo teclado: setas, Home e End.

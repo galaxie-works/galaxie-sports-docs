@@ -1,0 +1,85 @@
+---
+title: Screens
+description: Reúne varios widgets en una sola pantalla, con columnas y pestañas, y muestra el partido que la persona eligió con un solo snippet que cambia de partido sin recargar la página.
+---
+
+Una **Screen** es una pantalla que armas en el **Builder** con los widgets que ya tienes: el marcador arriba,
+columnas y un grupo de pestañas (minuto a minuto, estadísticas, alineaciones, previa). Publicas la Screen una vez y
+muestras cualquier partido en ella pasando el id del partido en el snippet.
+
+El caso típico es un carrusel "Lo que pasó": cada tarjeta es un partido, y el clic abre un panel lateral con la Screen
+de ese partido. El carrusel y el panel son de tu plataforma; Galaxie entrega el contenido del panel.
+
+## Arma y publica
+
+1. En el Builder, abre **Screens** y crea una. La plantilla **De partido** ya trae el marcador y las pestañas; también
+   puedes empezar desde una pantalla vacía o crear una Screen **de torneo** o **de equipo**.
+2. Arrastra widgets a las columnas y pestañas y revisa la vista previa, con partidos de ejemplo o reales.
+3. Haz clic en **Publicar**. El snippet aparece con el id de la Screen. Los cambios posteriores solo salen al aire
+   cuando vuelves a publicar, y puedes volver a una versión anterior.
+
+## El snippet
+
+```html
+<galaxie-screen screen="<id de la Screen>" event-id="<id del partido>" key="gs_pk_live_…"></galaxie-screen>
+<script src="https://platform.galaxiesports.com/embed.js" async></script>
+```
+
+| Atributo | Qué hace |
+| --- | --- |
+| `screen` | El id de la Screen publicada. |
+| `event-id` | El partido. Cambiar el valor en el mismo elemento actualiza la Screen sin recargar la página. |
+| `competition-id`, `team-id` | En lugar de `event-id`, para Screens de torneo o de equipo. |
+| `key` | Tu [clave publicable](/es/authentication) de sitio, con el dominio de la página. |
+
+Los atributos de visualización de los widgets (`locale`, `market`, `display`, `transparent`) también valen en la Screen.
+
+Un solo panel sirve para todos los partidos: guarda el id del partido en cada tarjeta y cambia `event-id` en el clic.
+Sin `event-id`, la Screen avisa `event_not_found` al cargar: pon el atributo en el primer clic.
+
+```js
+tarjeta.addEventListener('click', () => {
+  document.querySelector('galaxie-screen').setAttribute('event-id', partido.eventId);
+});
+```
+
+## Encuentra el id del partido
+
+Por la API, **en tu servidor**, con la clave secreta (nunca va a la página):
+
+```http
+GET /v1/events?sport=football&from=2026-12-14&to=2026-12-21&status=finished&market=MX
+x-galaxie-key: <clave secreta>
+```
+
+Cada partido de la respuesta trae el `id`, los equipos y el marcador. Guarda el `id` junto al partido en tu programación.
+
+## Eventos para tu página
+
+La Screen avisa a la página con eventos que suben hasta el `document`:
+
+| Evento | Cuándo | `detail` |
+| --- | --- | --- |
+| `galaxie:screen-ready` | La Screen dibujó el partido | `screen`, `version`, `eventId` |
+| `galaxie:screen-tab` | La persona abrió una pestaña | `tab` y el partido |
+| `galaxie:screen-error` | Partido ausente o inexistente, o Screen sin publicar | `reason`: `event_not_found`, `competition_not_found`, `team_not_found` o `screen_unavailable` |
+| `galaxie:screen-navigate` | En una Screen de torneo o de equipo, la persona abrió un partido o volvió a la lista | `openEventId` (`null` al volver) |
+
+En las Screens de torneo y de equipo, el `detail` trae también `competitionId` o `teamId`.
+
+```js
+document.addEventListener('galaxie:screen-error', (e) => {
+  if (e.detail.reason === 'event_not_found') cerrarPanel();
+});
+```
+
+## Cómo se comporta la Screen
+
+- **La pestaña sin datos se oculta.** Si el partido no tiene alineaciones, la pestaña de alineaciones no aparece. Si
+  todas las pestañas de un grupo quedan vacías, el grupo se oculta.
+- **Solo la pestaña abierta se actualiza.** Las demás cargan una vez, para saber si tienen datos, y esperan a que la
+  abran.
+- **Las columnas siguen el ancho del panel**, no el de la ventana: en un panel lateral angosto quedan en una sola.
+- **El error de un bloque queda en el bloque.** Un solo aviso aparece solo cuando el partido no existe.
+- **Cada apertura cuenta una vista de la Screen**, sin importar cuántos bloques y pestañas tenga.
+- Las pestañas funcionan con el teclado: flechas, Inicio y Fin.
