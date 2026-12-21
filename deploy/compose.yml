@@ -4,9 +4,11 @@
 name: galaxie-docs
 services:
   docs:
-    image: ghcr.io/galaxie-works/galaxie-sports-docs:${TAG_DOCS:-main}
+    image: ghcr.io/galaxie-works/galaxie-sports-docs:${TAG_DOCS:?defina TAG_DOCS com o SHA do commit publicado}
     restart: unless-stopped
     mem_limit: 256m
+    security_opt:
+      - no-new-privileges:true
     environment:
       DOCS_DOMAIN: ${DOCS_DOMAIN:-docs.galaxiesports.com}
       CONSOLE_URL: ${CONSOLE_URL:-https://platform.galaxiesports.com}

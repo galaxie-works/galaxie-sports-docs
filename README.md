@@ -33,10 +33,11 @@ fora do deploy do monorepo:
   troque aqui e recrie o contêiner.
 - **Rota:** o Traefik da VPS acha o contêiner pelos rótulos (`Host(DOCS_DOMAIN)`, certificado do resolvedor `letsencrypt`).
 - **DNS:** registro `A docs` → IP da VPS, com proxy da Cloudflare, igual a `api` e `platform`.
-- **Atualizar (até o CD da issue #2):** na VPS, com um login temporário no GHCR:
+- **Atualizar (até o CD da issue #2):** espere o workflow `Imagem` daquele commit e, na VPS, com um login temporário no GHCR:
 
   ```bash
   cd /docker/galaxie-docs
+  nano .env                           # TAG_DOCS=<SHA completo do commit da main>; anote o anterior, é a volta
   export DOCKER_CONFIG=$(mktemp -d)   # o login não fica gravado na VPS
   docker login ghcr.io -u <usuário> --password-stdin   # cole um token com read:packages (ex.: gh auth token na sua máquina)
   docker compose pull docs && docker compose up -d docs
