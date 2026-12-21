@@ -1,0 +1,81 @@
+---
+title: Screens
+description: Put several widgets on one screen, with columns and tabs, and show the match the person picked with a single snippet that switches matches without reloading the page.
+---
+
+A **Screen** is a layout you build in the **Builder** from the widgets you already have: the scoreboard on top,
+columns and a group of tabs (live, stats, lineups, preview). You publish the Screen once and show any match in it by
+passing the match id in the snippet.
+
+The typical case is a "Recent matches" carousel: each card is a match, and a click opens a side panel with that
+match's Screen. The carousel and the panel belong to your platform; Galaxie delivers what goes inside the panel.
+
+## Build and publish
+
+1. In the Builder, open **Screens** and create one. The **Game** template comes with the scoreboard and the tabs;
+   you can also start from an empty screen or create a **Competition** or **Team** Screen.
+2. Drag widgets into the columns and tabs and check the preview, with sample or real matches.
+3. Click **Publish**. The snippet appears with the Screen id. Later changes go live only when you publish again, and
+   you can roll back to an earlier version.
+
+## The snippet
+
+```html
+<galaxie-screen screen="<Screen id>" event-id="<match id>" key="gs_pk_live_…"></galaxie-screen>
+<script src="https://platform.galaxiesports.com/embed.js" async></script>
+```
+
+| Attribute | What it does |
+| --- | --- |
+| `screen` | The id of the published Screen. |
+| `event-id` | The match. Changing it on the same element updates the Screen without reloading the page. |
+| `competition-id`, `team-id` | Instead of `event-id`, for competition or team Screens. |
+| `key` | Your site [publishable key](/en/authentication), with the page's domain. |
+
+The widget display attributes (`locale`, `market`, `display`, `transparent`) also apply to the Screen.
+
+One panel is enough for every match: store the match id on each card and change `event-id` on click.
+
+```js
+card.addEventListener('click', () => {
+  document.querySelector('galaxie-screen').setAttribute('event-id', match.eventId);
+});
+```
+
+## Find the match id
+
+From the API, **on your server**, with the secret key (it never goes to the page):
+
+```http
+GET /v1/events?sport=football&from=2026-12-14&to=2026-12-21&status=finished&market=BR
+x-galaxie-key: <secret key>
+```
+
+Each match in the response has the `id`, the teams and the score. Store the `id` with the match in your schedule.
+
+## Events for your page
+
+The Screen tells the page what happened with events that bubble up to `document`:
+
+| Event | When | `detail` |
+| --- | --- | --- |
+| `galaxie:screen-ready` | The Screen drew the match | `screen`, `version`, `eventId` |
+| `galaxie:screen-tab` | The person opened a tab | `tab` and the match |
+| `galaxie:screen-error` | Missing or unknown match, or the Screen is not published | `reason`: `event_not_found`, `competition_not_found`, `team_not_found` or `screen_unavailable` |
+| `galaxie:screen-navigate` | On a competition or team Screen, the person opened a match | `openEventId` |
+
+```js
+document.addEventListener('galaxie:screen-error', (e) => {
+  if (e.detail.reason === 'event_not_found') closePanel();
+});
+```
+
+## How the Screen behaves
+
+- **A tab with no data is hidden.** If the match has no lineups, the lineups tab does not show. If every tab in a group
+  is empty, the group is hidden.
+- **Only the open tab refreshes.** The others load once, to know whether they have data, and wait until opened.
+- **Columns follow the panel width**, not the window: in a narrow side panel they stack into one.
+- **A block error stays in the block.** A single notice appears only when the match does not exist.
+- **One opening counts as one Screen view**, however many blocks and tabs it has.
+- Tabs work with the keyboard: arrows, Home and End.
